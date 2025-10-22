@@ -39,6 +39,9 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
     caption: "",
     groupId: "",
     tags: [] as string[], // Added tags array to form data
+    brokerName: "",
+    marketDate: "",
+    askingPrice: "",
   })
 
   const [tagInput, setTagInput] = useState("") // Added tag input state
@@ -57,6 +60,64 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
 
   const [isExtracting, setIsExtracting] = useState(false)
   const [extractError, setExtractError] = useState("")
+
+  // Broker performance scoring function
+  const calculateBrokerScore = (brokerName: string): { performanceScore: number; salesHistory: any } => {
+    // Mock broker performance data - in a real app, this would come from a database
+    const mockBrokerData: Record<string, any> = {
+      "sarah johnson": {
+        totalSales: 47,
+        averageDaysOnMarket: 23,
+        averageSalePriceVsAsking: 98.5,
+        successRate: 89
+      },
+      "michael chen": {
+        totalSales: 32,
+        averageDaysOnMarket: 18,
+        averageSalePriceVsAsking: 102.3,
+        successRate: 94
+      },
+      "jennifer smith": {
+        totalSales: 28,
+        averageDaysOnMarket: 31,
+        averageSalePriceVsAsking: 95.2,
+        successRate: 76
+      },
+      "david rodriguez": {
+        totalSales: 41,
+        averageDaysOnMarket: 26,
+        averageSalePriceVsAsking: 99.1,
+        successRate: 87
+      },
+      "lisa wang": {
+        totalSales: 35,
+        averageDaysOnMarket: 19,
+        averageSalePriceVsAsking: 101.8,
+        successRate: 92
+      }
+    }
+
+    const brokerKey = brokerName.toLowerCase()
+    const data = mockBrokerData[brokerKey] || {
+      totalSales: Math.floor(Math.random() * 50) + 10,
+      averageDaysOnMarket: Math.floor(Math.random() * 40) + 15,
+      averageSalePriceVsAsking: 95 + Math.random() * 10,
+      successRate: 70 + Math.random() * 25
+    }
+
+    // Calculate performance score (0-100)
+    const daysScore = Math.max(0, 100 - (data.averageDaysOnMarket - 10) * 2) // Lower days = higher score
+    const priceScore = Math.min(100, data.averageSalePriceVsAsking * 0.8) // Higher sale vs asking = higher score
+    const successScore = data.successRate
+    const volumeScore = Math.min(100, data.totalSales * 2) // More sales = higher score
+
+    const performanceScore = Math.round((daysScore + priceScore + successScore + volumeScore) / 4)
+
+    return {
+      performanceScore,
+      salesHistory: data
+    }
+  }
 
   const extractHouseData = async (url: string) => {
     console.log("Starting extraction for URL:", url)
@@ -203,6 +264,19 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
 
     const selectedGroup = [...INITIAL_GROUPS, ...customGroups].find((g) => g.id === formData.groupId)
     
+    // Calculate broker performance if broker info is provided
+    let brokerData = undefined
+    if (formData.brokerName.trim()) {
+      const brokerScore = calculateBrokerScore(formData.brokerName)
+      brokerData = {
+        name: formData.brokerName,
+        marketDate: formData.marketDate,
+        askingPrice: formData.askingPrice,
+        performanceScore: brokerScore.performanceScore,
+        salesHistory: brokerScore.salesHistory,
+      }
+    }
+    
     // Create the new post with all required fields
     const newPost = {
       user: {
@@ -221,6 +295,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
         yearBuilt: extractedData.yearBuilt,
         propertyType: extractedData.propertyType,
       },
+      broker: brokerData,
       caption: formData.caption,
       group: selectedGroup,
       tags: formData.tags,
@@ -258,6 +333,9 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
       caption: "",
       groupId: "",
       tags: [],
+      brokerName: "",
+      marketDate: "",
+      askingPrice: "",
     })
     setTagInput("")
     setExtractedData(null)
@@ -382,6 +460,46 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
                 </CardContent>
               </Card>
             )}
+
+            {/* Broker Information Section */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <div className="w-1 h-6 bg-gradient-to-b from-blue-500 to-purple-500 rounded-full"></div>
+                <h3 className="text-lg font-semibold">Broker Information</h3>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="brokerName">Broker Name</Label>
+                  <Input
+                    id="brokerName"
+                    placeholder="e.g., Sarah Johnson"
+                    value={formData.brokerName}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, brokerName: e.target.value }))}
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="marketDate">Market Date</Label>
+                  <Input
+                    id="marketDate"
+                    type="date"
+                    value={formData.marketDate}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, marketDate: e.target.value }))}
+                  />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="askingPrice">Asking Price</Label>
+                  <Input
+                    id="askingPrice"
+                    placeholder="e.g., $2,850,000"
+                    value={formData.askingPrice}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, askingPrice: e.target.value }))}
+                  />
+                </div>
+              </div>
+            </div>
 
             <div className="space-y-2">
               <Label htmlFor="tags">Tags (optional)</Label>

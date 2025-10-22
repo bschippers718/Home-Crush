@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { CommentsDialog } from "@/components/comments-dialog"
 import { AddToGroupDialog } from "@/components/add-to-group-dialog"
+import { BrokerReportCard } from "@/components/broker-report-card"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -27,6 +28,18 @@ interface HousePostProps {
       beds: number
       baths: number
       sqft: number
+    }
+    broker?: {
+      name: string
+      marketDate: string
+      askingPrice: string
+      performanceScore: number
+      salesHistory: {
+        totalSales: number
+        averageDaysOnMarket: number
+        averageSalePriceVsAsking: number
+        successRate: number
+      }
     }
     caption: string
     likes: number
@@ -214,6 +227,13 @@ export function HousePost({ post }: HousePostProps) {
               </div>
             </div>
           </div>
+
+          {/* Broker Report Card */}
+          {post.broker && (
+            <div className="mb-4">
+              <BrokerReportCard broker={post.broker} />
+            </div>
+          )}
 
           {/* Tags Display */}
           {post.tags && post.tags.length > 0 && (

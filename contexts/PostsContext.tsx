@@ -20,6 +20,18 @@ export interface Post {
     yearBuilt?: string
     propertyType?: string
   }
+  broker?: {
+    name: string
+    marketDate: string
+    askingPrice: string
+    performanceScore: number
+    salesHistory: {
+      totalSales: number
+      averageDaysOnMarket: number
+      averageSalePriceVsAsking: number
+      successRate: number
+    }
+  }
   caption: string
   likes: number
   comments: number
@@ -76,6 +88,18 @@ export function PostsProvider({ children }: { children: ReactNode }) {
         baths: 3,
         sqft: 2800,
       },
+      broker: {
+        name: "Sarah Johnson",
+        marketDate: "2024-01-15",
+        askingPrice: "$2,850,000",
+        performanceScore: 89,
+        salesHistory: {
+          totalSales: 47,
+          averageDaysOnMarket: 23,
+          averageSalePriceVsAsking: 98.5,
+          successRate: 89
+        }
+      },
       caption: "Obsessed with this mid-century modern gem! The clean lines and that gorgeous pool area are absolutely stunning.",
       likes: 127,
       comments: 23,
@@ -115,6 +139,18 @@ export function PostsProvider({ children }: { children: ReactNode }) {
         beds: 5,
         baths: 2,
         sqft: 2900,
+      },
+      broker: {
+        name: "Michael Chen",
+        marketDate: "2024-01-10",
+        askingPrice: "$3,450,000",
+        performanceScore: 94,
+        salesHistory: {
+          totalSales: 32,
+          averageDaysOnMarket: 18,
+          averageSalePriceVsAsking: 102.3,
+          successRate: 94
+        }
       },
       caption: "This Brooklyn Heights townhouse is absolutely stunning! The historic charm mixed with modern updates is exactly what I've been looking for. That garden space is a dream come true in NYC 🌿",
       likes: 89,
