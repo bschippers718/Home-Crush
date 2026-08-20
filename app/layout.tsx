@@ -31,7 +31,7 @@ export default function RootLayout({
     Boolean(process.env.CLERK_SECRET_KEY)
 
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`} data-scroll-behavior="smooth">
       <body>
         <AuthShell enabled={authEnabled}>
           <SiteHeader authEnabled={authEnabled} />

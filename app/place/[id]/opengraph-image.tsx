@@ -37,7 +37,7 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ id:
         <div style={{ position: "absolute", left: 58, right: 58, bottom: 48, display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
           <div style={{ display: "flex", flexDirection: "column", maxWidth: 920 }}>
             <div style={{ fontSize: 22, letterSpacing: 5, textTransform: "uppercase", color: "#e6a084", marginBottom: 18 }}>Haunt · Houses that stay with you.</div>
-            <div style={{ fontFamily: "Georgia", fontSize: 58, lineHeight: 1.02, letterSpacing: -2 }}>{line}.</div>
+            <div style={{ fontFamily: "Georgia", fontSize: 58, lineHeight: 1.02, letterSpacing: -2 }}>{`${line}.`}</div>
           </div>
           <div style={{ width: 72, height: 72, borderRadius: 999, background: "#f3efe7", color: "#252720", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia", fontSize: 42, fontStyle: "italic" }}>H</div>
         </div>
