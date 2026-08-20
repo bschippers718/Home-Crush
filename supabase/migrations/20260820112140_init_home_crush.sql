@@ -14,6 +14,7 @@ create table public.places (
   title text not null check (char_length(title) between 3 and 100),
   story text not null check (char_length(story) between 30 and 1200),
   address text,
+  zip text check (zip is null or zip ~ '^[0-9]{5}$'),
   lat double precision check (lat between -90 and 90),
   lng double precision check (lng between -180 and 180),
   tags text[] not null default '{}',
@@ -41,7 +42,7 @@ create table public.place_photos (
   created_at timestamptz not null default now()
 );
 
-create table public.boards (
+create table public.covens (
   id text primary key default gen_random_uuid()::text,
   owner_id text not null references public.profiles(clerk_id) on delete cascade,
   title text not null check (char_length(title) between 1 and 80),
@@ -52,12 +53,12 @@ create table public.boards (
   unique (owner_id, title)
 );
 
-create table public.board_saves (
-  board_id text not null references public.boards(id) on delete cascade,
+create table public.coven_saves (
+  coven_id text not null references public.covens(id) on delete cascade,
   place_id text not null references public.places(id) on delete cascade,
   saved_by text not null references public.profiles(clerk_id) on delete cascade,
   created_at timestamptz not null default now(),
-  primary key (board_id, place_id)
+  primary key (coven_id, place_id)
 );
 
 create table public.follows (
@@ -68,19 +69,54 @@ create table public.follows (
   check (follower_id <> following_id)
 );
 
+create table public.place_reactions (
+  place_id text not null references public.places(id) on delete cascade,
+  user_id text not null,
+  reaction text not null check (reaction in ('live_here', 'haunts_me', 'film_here', 'too_much')),
+  created_at timestamptz not null default now(),
+  primary key (place_id, user_id)
+);
+
+create table public.daily_haunt_visits (
+  user_id text not null,
+  visit_date date not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, visit_date)
+);
+
+create table public.zillow_market_snapshots (
+  geography text not null check (geography in ('zip', 'metro')),
+  region_id text not null,
+  region_name text not null,
+  state text,
+  as_of date not null,
+  typical_value numeric,
+  for_sale_inventory numeric,
+  new_listings numeric,
+  median_list_price numeric,
+  days_to_pending numeric,
+  refreshed_at timestamptz not null default now(),
+  primary key (geography, region_id)
+);
+
 create index places_created_at_idx on public.places (created_at desc) where is_published;
 create index places_tags_idx on public.places using gin (tags);
 create index places_author_idx on public.places (author_id);
 create index place_photos_place_idx on public.place_photos (place_id, sort_order);
-create index board_saves_place_idx on public.board_saves (place_id);
+create index coven_saves_place_idx on public.coven_saves (place_id);
 create index follows_following_idx on public.follows (following_id);
+create index place_reactions_place_idx on public.place_reactions (place_id);
+create index daily_haunt_visits_user_date_idx on public.daily_haunt_visits (user_id, visit_date desc);
 
 alter table public.profiles enable row level security;
 alter table public.places enable row level security;
 alter table public.place_photos enable row level security;
-alter table public.boards enable row level security;
-alter table public.board_saves enable row level security;
+alter table public.covens enable row level security;
+alter table public.coven_saves enable row level security;
 alter table public.follows enable row level security;
+alter table public.place_reactions enable row level security;
+alter table public.daily_haunt_visits enable row level security;
+alter table public.zillow_market_snapshots enable row level security;
 
 create policy "Profiles are publicly readable" on public.profiles for select using (true);
 create policy "Users create their own profile" on public.profiles for insert to authenticated
@@ -105,31 +141,47 @@ create policy "Authors manage place photos" on public.place_photos for all to au
   using (exists (select 1 from public.places where places.id = place_photos.place_id and places.author_id = (select auth.jwt()->>'sub')))
   with check (exists (select 1 from public.places where places.id = place_photos.place_id and places.author_id = (select auth.jwt()->>'sub')));
 
-create policy "Public boards are readable" on public.boards for select
+create policy "Public covens are readable" on public.covens for select
   using (is_public or owner_id = (select auth.jwt()->>'sub'));
-create policy "Users create their own boards" on public.boards for insert to authenticated
+create policy "Users create their own covens" on public.covens for insert to authenticated
   with check (owner_id = (select auth.jwt()->>'sub'));
-create policy "Users update their own boards" on public.boards for update to authenticated
+create policy "Users update their own covens" on public.covens for update to authenticated
   using (owner_id = (select auth.jwt()->>'sub'))
   with check (owner_id = (select auth.jwt()->>'sub'));
-create policy "Users delete their own boards" on public.boards for delete to authenticated
+create policy "Users delete their own covens" on public.covens for delete to authenticated
   using (owner_id = (select auth.jwt()->>'sub'));
 
-create policy "Public board saves are readable" on public.board_saves for select
-  using (exists (select 1 from public.boards where boards.id = board_saves.board_id and (boards.is_public or boards.owner_id = (select auth.jwt()->>'sub'))));
-create policy "Board owners create saves" on public.board_saves for insert to authenticated
+create policy "Public coven saves are readable" on public.coven_saves for select
+  using (exists (select 1 from public.covens where covens.id = coven_saves.coven_id and (covens.is_public or covens.owner_id = (select auth.jwt()->>'sub'))));
+create policy "Coven owners create saves" on public.coven_saves for insert to authenticated
   with check (
     saved_by = (select auth.jwt()->>'sub')
-    and exists (select 1 from public.boards where boards.id = board_saves.board_id and boards.owner_id = (select auth.jwt()->>'sub'))
+    and exists (select 1 from public.covens where covens.id = coven_saves.coven_id and covens.owner_id = (select auth.jwt()->>'sub'))
   );
-create policy "Board owners delete saves" on public.board_saves for delete to authenticated
-  using (exists (select 1 from public.boards where boards.id = board_saves.board_id and boards.owner_id = (select auth.jwt()->>'sub')));
+create policy "Coven owners delete saves" on public.coven_saves for delete to authenticated
+  using (exists (select 1 from public.covens where covens.id = coven_saves.coven_id and covens.owner_id = (select auth.jwt()->>'sub')));
 
 create policy "Follows are publicly readable" on public.follows for select using (true);
 create policy "Users create their own follows" on public.follows for insert to authenticated
   with check (follower_id = (select auth.jwt()->>'sub'));
 create policy "Users remove their own follows" on public.follows for delete to authenticated
   using (follower_id = (select auth.jwt()->>'sub'));
+
+create policy "Reactions are publicly readable" on public.place_reactions for select using (true);
+create policy "Users create their own reactions" on public.place_reactions for insert to authenticated
+  with check (user_id = (select auth.jwt()->>'sub'));
+create policy "Users update their own reactions" on public.place_reactions for update to authenticated
+  using (user_id = (select auth.jwt()->>'sub'))
+  with check (user_id = (select auth.jwt()->>'sub'));
+create policy "Users remove their own reactions" on public.place_reactions for delete to authenticated
+  using (user_id = (select auth.jwt()->>'sub'));
+
+create policy "Users read their own Daily Haunt visits" on public.daily_haunt_visits for select to authenticated
+  using (user_id = (select auth.jwt()->>'sub'));
+create policy "Users create their own Daily Haunt visits" on public.daily_haunt_visits for insert to authenticated
+  with check (user_id = (select auth.jwt()->>'sub'));
+
+create policy "Zillow Research snapshots are publicly readable" on public.zillow_market_snapshots for select using (true);
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('place-photos', 'place-photos', true, 10000000, array['image/jpeg', 'image/png', 'image/webp'])
@@ -176,20 +228,21 @@ with concepts(title, story, tags, year_built, photo_id) as (
     ('Houseboat with a garden roof', 'Planters full of beach grass hide the roofline from shore. Below, every window sits at duck-eye level.', array['Waterfront','Truly weird'], 2015, 'photo-1600047508788-786f3865b4b9'),
     ('Solar cabin past the last road', 'Everything needed for a week fits along one plywood wall. The rest of the room is reserved for mountains and changing light.', array['Off-grid','Remote / acreage','Tiny'], 2022, 'photo-1600566752355-35792bedcfea')
 ),
-regions(label, lat, lng, region_number) as (
-  values ('Maine', 44.31, -69.78, 1), ('New Mexico', 35.69, -105.94, 2), ('Oregon', 44.05, -121.32, 3), ('Michigan', 44.76, -85.62, 4)
+regions(label, lat, lng, zip, region_number) as (
+  values ('Maine', 44.31, -69.78, '04901', 1), ('New Mexico', 35.69, -105.94, '87501', 2), ('Oregon', 44.05, -121.32, '97701', 3), ('Michigan', 44.76, -85.62, '49684', 4)
 ),
 expanded as (
   select c.*, r.*, row_number() over (order by r.region_number, c.title) as n
   from regions r cross join concepts c
 )
-insert into public.places (id, author_id, title, story, address, lat, lng, tags, year_built, sqft, lot_size, source, cover_url, created_at)
+insert into public.places (id, author_id, title, story, address, zip, lat, lng, tags, year_built, sqft, lot_size, source, cover_url, created_at)
 select
   'place-' || lpad(n::text, 2, '0'),
   (array['mara','sol','ellis','jo','ana','theo'])[1 + ((n - 1) % 6)],
   case when region_number = 1 then title else title || ' · ' || label end,
   story,
-  case when n % 3 = 0 then (140 + n)::text || ' Field Note Road, ' || label else null end,
+  case when n % 3 = 0 then (140 + n)::text || ' Field Note Road, ' || label || ' ' || zip else null end,
+  zip,
   lat + ((n % 9) - 4) * 0.18,
   lng + ((n % 7) - 3) * 0.22,
   tags,
@@ -206,18 +259,34 @@ insert into public.place_photos (place_id, url, sort_order)
 select id, cover_url, 0 from public.places where source = 'seed'
 on conflict do nothing;
 
-insert into public.boards (id, owner_id, title, description) values
+insert into public.covens (id, owner_id, title, description) values
   ('quiet-retreats', 'mara', 'Quiet retreats', 'Homes that make the rest of the world feel far away.'),
   ('second-lives', 'mara', 'Beautiful second lives', 'Schools, barns, towers, and churches reimagined.'),
   ('small-big', 'sol', 'Small homes, big ideas', 'Proof that generous living is not measured in square feet.')
 on conflict (id) do nothing;
 
-insert into public.board_saves (board_id, place_id, saved_by)
+insert into public.coven_saves (coven_id, place_id, saved_by)
 select 'quiet-retreats', id, 'mara' from public.places where id in ('place-01','place-04','place-14','place-18','place-23','place-41')
 on conflict do nothing;
-insert into public.board_saves (board_id, place_id, saved_by)
+insert into public.coven_saves (coven_id, place_id, saved_by)
 select 'second-lives', id, 'mara' from public.places where id in ('place-03','place-06','place-09','place-16','place-27','place-45')
 on conflict do nothing;
-insert into public.board_saves (board_id, place_id, saved_by)
+insert into public.coven_saves (coven_id, place_id, saved_by)
 select 'small-big', id, 'sol' from public.places where id in ('place-02','place-07','place-11','place-18','place-38')
 on conflict do nothing;
+
+-- Committed fallback vintage generated from official Zillow Research ZIP CSVs.
+insert into public.zillow_market_snapshots
+  (geography, region_id, region_name, state, as_of, typical_value, for_sale_inventory, new_listings, median_list_price, days_to_pending)
+values
+  ('zip', '04901', '04901', 'ME', '2026-07-31', 276867.9173312507, 84, 37, 299417, 24),
+  ('zip', '87501', '87501', 'NM', '2026-07-31', 750721.6750488366, 182, 45, 943333, 73),
+  ('zip', '97701', '97701', 'OR', '2026-07-31', 607437.60711677, 213, 68, 653317, 40),
+  ('zip', '49684', '49684', 'MI', '2026-07-31', 492687.11490573426, 180, 64, 624217, 35)
+on conflict (geography, region_id) do update set
+  as_of = excluded.as_of,
+  typical_value = excluded.typical_value,
+  for_sale_inventory = excluded.for_sale_inventory,
+  new_listings = excluded.new_listings,
+  median_list_price = excluded.median_list_price,
+  days_to_pending = excluded.days_to_pending;

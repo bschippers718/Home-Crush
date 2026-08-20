@@ -20,6 +20,7 @@ export async function POST(request: Request) {
   const title = String(form.get("title") ?? "").trim()
   const story = String(form.get("story") ?? "").trim()
   const address = String(form.get("address") ?? "").trim() || null
+  const zip = address?.match(/\b(\d{5})(?:-\d{4})?\b/)?.[1] ?? null
   const tags = form
     .getAll("tags")
     .map(String)
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
   await supabase.from("profiles").upsert({
     clerk_id: userId,
     username,
-    display_name: user?.fullName ?? user?.firstName ?? "Home Crush neighbor",
+    display_name: user?.fullName ?? user?.firstName ?? "Haunt neighbor",
     avatar_url: user?.imageUrl,
   })
 
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
     title,
     story,
     address,
+    zip,
     tags,
     source: "community",
     cover_url: uploaded[0].url,

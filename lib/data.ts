@@ -1,6 +1,6 @@
-import { boards, getBoard as getSeedBoard, getPlace as getSeedPlace, getProfile as getSeedProfile, places, profiles } from "@/lib/seed"
+import { covens, getCoven as getSeedCoven, getPlace as getSeedPlace, getProfile as getSeedProfile, places, profiles } from "@/lib/seed"
 import { createPublicSupabaseClient } from "@/lib/supabase"
-import type { Board, Place, Profile } from "@/lib/types"
+import type { Coven, Place, Profile } from "@/lib/types"
 
 type PlaceRow = {
   id: string
@@ -8,6 +8,7 @@ type PlaceRow = {
   title: string
   story: string
   address: string | null
+  zip: string | null
   lat: number | null
   lng: number | null
   tags: Place["tags"]
@@ -29,6 +30,7 @@ function rowToPlace(row: PlaceRow): Place {
     story: row.story,
     location: row.address?.split(",").at(-1)?.trim() || "Somewhere remarkable",
     address: row.address ?? undefined,
+    zip: row.zip ?? undefined,
     lat: row.lat ?? undefined,
     lng: row.lng ?? undefined,
     tags: row.tags,
@@ -97,28 +99,28 @@ export async function findProfile(username: string): Promise<Profile | undefined
   }
 }
 
-export async function findBoard(id: string): Promise<{ board: Board; places: Place[] } | undefined> {
-  const seeded = getSeedBoard(id)
+export async function findCoven(id: string): Promise<{ coven: Coven; places: Place[] } | undefined> {
+  const seeded = getSeedCoven(id)
   if (seeded) {
-    return { board: seeded, places: seeded.placeIds.flatMap((placeId) => getSeedPlace(placeId) ?? []) }
+    return { coven: seeded, places: seeded.placeIds.flatMap((placeId) => getSeedPlace(placeId) ?? []) }
   }
 
   const supabase = createPublicSupabaseClient()
   if (!supabase) return undefined
   const { data } = await supabase
-    .from("boards")
-    .select("id, owner_id, title, description, board_saves(places(*, place_photos(url)))")
+    .from("covens")
+    .select("id, owner_id, title, description, coven_saves(places(*, place_photos(url)))")
     .eq("id", id)
     .eq("is_public", true)
     .maybeSingle()
 
   if (!data) return undefined
-  const savedPlaces = (data.board_saves ?? []).flatMap((save: any) =>
+  const savedPlaces = (data.coven_saves ?? []).flatMap((save: { places?: PlaceRow | null }) =>
     save.places ? [rowToPlace(save.places as PlaceRow)] : [],
   )
 
   return {
-    board: {
+    coven: {
       id: data.id,
       ownerId: data.owner_id,
       title: data.title,
@@ -129,4 +131,26 @@ export async function findBoard(id: string): Promise<{ board: Board; places: Pla
   }
 }
 
-export { boards, profiles }
+export async function listCovens(ownerId: string): Promise<Coven[]> {
+  const seeded = covens.filter((coven) => coven.ownerId === ownerId)
+  const supabase = createPublicSupabaseClient()
+  if (!supabase) return seeded
+
+  const { data } = await supabase
+    .from("covens")
+    .select("id, owner_id, title, description, coven_saves(place_id)")
+    .eq("owner_id", ownerId)
+    .eq("is_public", true)
+    .order("created_at", { ascending: false })
+
+  if (!data?.length) return seeded
+  return data.map((coven) => ({
+    id: coven.id,
+    ownerId: coven.owner_id,
+    title: coven.title,
+    description: coven.description ?? "",
+    placeIds: (coven.coven_saves ?? []).map((save: { place_id: string }) => save.place_id),
+  }))
+}
+
+export { covens, profiles }

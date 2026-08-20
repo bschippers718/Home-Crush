@@ -36,10 +36,10 @@ export function ExploreClient({
     <>
       <section className="border-b border-black/10 px-4 pb-10 pt-12 sm:px-6 sm:pb-14 sm:pt-16">
         <div className="mx-auto max-w-[1600px]">
-          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#a65030]">A field guide to living differently</p>
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#a65030]">Houses that stay with you.</p>
           <div className="grid items-end gap-7 lg:grid-cols-[minmax(0,1.5fr)_minmax(320px,.65fr)]">
             <h1 className="max-w-5xl font-serif text-5xl leading-[0.94] tracking-[-0.045em] sm:text-7xl lg:text-[6.8rem]">
-              Homes worth <span className="italic text-[#a65030]">remembering.</span>
+              Come in.<br /><span className="italic text-[#a65030]">Linger awhile.</span>
             </h1>
             <div className="max-w-md lg:justify-self-end">
               <p className="text-base leading-relaxed text-[#5f6057] sm:text-lg">

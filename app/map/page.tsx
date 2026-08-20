@@ -4,7 +4,7 @@ import { listPlaces } from "@/lib/data"
 
 export const metadata: Metadata = {
   title: "Map",
-  description: "Wander an approximate map of Home Crush places.",
+  description: "Wander an approximate map of places gathered on Haunt.",
 }
 
 export default async function MapPage() {

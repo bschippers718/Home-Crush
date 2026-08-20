@@ -29,6 +29,7 @@ export type Place = {
   story: string
   location: string
   address?: string
+  zip?: string
   lat?: number
   lng?: number
   tags: PlaceTag[]
@@ -42,7 +43,7 @@ export type Place = {
   publishedAt: string
 }
 
-export type Board = {
+export type Coven = {
   id: string
   ownerId: string
   title: string

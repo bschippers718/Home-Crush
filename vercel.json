@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/zillow-research",
+      "schedule": "0 10 * * 3"
+    }
+  ]
+}

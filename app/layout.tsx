@@ -15,10 +15,10 @@ const serif = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: {
-    default: "Home Crush — Homes worth remembering",
-    template: "%s · Home Crush",
+    default: "Haunt — Houses that stay with you.",
+    template: "%s · Haunt",
   },
-  description: "Explore and share unique, weird, and beautiful homes.",
+  description: "Houses that stay with you. Explore and share unique, weird, and beautiful places.",
 }
 
 export default function RootLayout({

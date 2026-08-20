@@ -10,19 +10,19 @@ function DemoSaveButton({ placeId, compact }: { placeId: string; compact?: boole
   const [saved, setSaved] = useState(false)
 
   useEffect(() => {
-    const savedPlaces = JSON.parse(localStorage.getItem("home-crush-saves") ?? "[]") as string[]
+    const savedPlaces = JSON.parse(localStorage.getItem("haunt-saves") ?? "[]") as string[]
     setSaved(savedPlaces.includes(placeId))
   }, [placeId])
 
   function toggle() {
-    const savedPlaces = JSON.parse(localStorage.getItem("home-crush-saves") ?? "[]") as string[]
+    const savedPlaces = JSON.parse(localStorage.getItem("haunt-saves") ?? "[]") as string[]
     const next = saved ? savedPlaces.filter((id) => id !== placeId) : [...savedPlaces, placeId]
-    localStorage.setItem("home-crush-saves", JSON.stringify(next))
+    localStorage.setItem("haunt-saves", JSON.stringify(next))
     setSaved(!saved)
   }
 
   return (
-    <SaveButtonView saved={saved} compact={compact} onClick={toggle} title="Save to your demo board" />
+    <SaveButtonView saved={saved} compact={compact} onClick={toggle} title="Gather in your demo coven" />
   )
 }
 
@@ -44,7 +44,7 @@ function ClerkSaveButton({ placeId, compact }: { placeId: string; compact?: bool
     if (response.ok) setSaved(!saved)
   }
 
-  return <SaveButtonView saved={saved} compact={compact} onClick={toggle} title="Save to a board" />
+  return <SaveButtonView saved={saved} compact={compact} onClick={toggle} title="Gather in a coven" />
 }
 
 function SaveButtonView({

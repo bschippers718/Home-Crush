@@ -2,12 +2,15 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, MapPin, Ruler, Sparkles } from "lucide-react"
+import { ArrowLeft, ExternalLink, MapPin, Ruler, Sparkles } from "lucide-react"
+import { Reactions } from "@/components/reactions"
 import { SaveButton } from "@/components/save-button"
+import { ShareButton } from "@/components/share-button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { findPlace } from "@/lib/data"
-import { getListingSnapshot } from "@/lib/rentcast"
+import { getListingOverlay, getZillowOutboundUrl } from "@/lib/data/listings"
+import { getZillowResearchByZip, ZILLOW_RESEARCH_ATTRIBUTION, ZILLOW_RESEARCH_SOURCE } from "@/lib/data/zillow-research"
 import { getAuthor } from "@/lib/seed"
 
 export async function generateMetadata({
@@ -25,7 +28,11 @@ export default async function PlacePage({ params }: { params: Promise<{ id: stri
   const place = await findPlace(id)
   if (!place) notFound()
 
-  const [listing] = await Promise.all([getListingSnapshot(place.address)])
+  const [listing, market] = await Promise.all([
+    getListingOverlay(place.address),
+    getZillowResearchByZip(place.zip),
+  ])
+  const zillowUrl = getZillowOutboundUrl(place.address)
   const author = getAuthor(place.authorId)
   const authEnabled =
     Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) &&
@@ -33,11 +40,14 @@ export default async function PlacePage({ params }: { params: Promise<{ id: stri
 
   return (
     <main className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 sm:py-10">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex items-center justify-between gap-3">
         <Button asChild variant="ghost" className="-ml-3 rounded-full">
           <Link href="/"><ArrowLeft />Back to explore</Link>
         </Button>
-        <SaveButton placeId={place.id} authEnabled={authEnabled} />
+        <div className="flex items-center gap-2">
+          <ShareButton title={place.title} />
+          <SaveButton placeId={place.id} authEnabled={authEnabled} />
+        </div>
       </div>
 
       <section className="grid gap-3 lg:grid-cols-[1.45fr_.75fr]">
@@ -117,8 +127,40 @@ export default async function PlacePage({ params }: { params: Promise<{ id: stri
 
           <div className="rounded-2xl border border-black/10 p-5 text-sm leading-relaxed text-[#65665d]">
             <Ruler className="mb-3 size-5 text-[#a65030]" />
-            Home Crush is a collection of community finds and editorial examples—not a real estate catalog. Addresses are optional and locations may be approximate.
+            Haunt is a collection of community finds and editorial examples—not a real estate catalog. Addresses are optional and locations may be approximate.
           </div>
+
+          <div className="rounded-2xl border border-black/10 p-5">
+            <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#a65030]">How does it hit you?</p>
+            <Reactions placeId={place.id} authEnabled={authEnabled} />
+          </div>
+
+          {market && (
+            <div className="rounded-2xl border border-black/10 bg-[#e6e3d7] p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#68705e]">ZIP {market.regionId} market snapshot</p>
+                  <p className="mt-1 text-xs text-[#73746b]">Aggregate market context · {market.asOf}</p>
+                </div>
+                <span className="rounded-full border border-black/10 px-2 py-1 text-[9px] uppercase tracking-wider">Research data</span>
+              </div>
+              <dl className="mt-5 grid grid-cols-3 gap-3">
+                <div><dt className="text-[10px] text-[#77776d]">Typical value</dt><dd className="mt-1 font-serif text-xl">${Math.round(market.typicalValue ?? 0).toLocaleString()}</dd></div>
+                <div><dt className="text-[10px] text-[#77776d]">For sale</dt><dd className="mt-1 font-serif text-xl">{Math.round(market.forSaleInventory ?? 0).toLocaleString()}</dd></div>
+                <div><dt className="text-[10px] text-[#77776d]">New listings</dt><dd className="mt-1 font-serif text-xl">{Math.round(market.newListings ?? 0).toLocaleString()}</dd></div>
+              </dl>
+              <a href={ZILLOW_RESEARCH_SOURCE} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-1 text-[10px] font-medium text-[#62685a] underline underline-offset-2">
+                {ZILLOW_RESEARCH_ATTRIBUTION} <ExternalLink className="size-3" />
+              </a>
+              <p className="mt-2 text-[10px] leading-relaxed text-[#77776d]">ZHVI is a typical market value, not an appraisal for this home. Counts are aggregate ZIP-level series, not Haunt inventory.</p>
+            </div>
+          )}
+
+          {zillowUrl && (
+            <Button asChild variant="outline" className="w-full rounded-full">
+              <a href={zillowUrl} target="_blank" rel="noreferrer" title="Opens an outbound address search; Haunt does not fetch this page">View on Zillow <ExternalLink /></a>
+            </Button>
+          )}
         </aside>
       </section>
     </main>

@@ -1,0 +1,54 @@
+{
+  "generatedAt": "2026-08-20T11:27:13.772Z",
+  "source": "https://www.zillow.com/research/data/",
+  "snapshots": {
+    "49684": {
+      "geography": "zip",
+      "regionId": "49684",
+      "regionName": "49684",
+      "state": "MI",
+      "asOf": "2026-07-31",
+      "daysToPending": 35,
+      "newListings": 64,
+      "medianListPrice": 624217,
+      "forSaleInventory": 180,
+      "typicalValue": 492687.11490573426
+    },
+    "87501": {
+      "geography": "zip",
+      "regionId": "87501",
+      "regionName": "87501",
+      "state": "NM",
+      "asOf": "2026-07-31",
+      "daysToPending": 73,
+      "newListings": 45,
+      "medianListPrice": 943333,
+      "forSaleInventory": 182,
+      "typicalValue": 750721.6750488366
+    },
+    "97701": {
+      "geography": "zip",
+      "regionId": "97701",
+      "regionName": "97701",
+      "state": "OR",
+      "asOf": "2026-07-31",
+      "daysToPending": 40,
+      "newListings": 68,
+      "medianListPrice": 653317,
+      "forSaleInventory": 213,
+      "typicalValue": 607437.60711677
+    },
+    "04901": {
+      "geography": "zip",
+      "regionId": "04901",
+      "regionName": "04901",
+      "state": "ME",
+      "asOf": "2026-07-31",
+      "daysToPending": 24,
+      "newListings": 37,
+      "medianListPrice": 299417,
+      "forSaleInventory": 84,
+      "typicalValue": 276867.9173312507
+    }
+  }
+}

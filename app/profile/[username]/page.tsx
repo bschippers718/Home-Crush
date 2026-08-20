@@ -6,7 +6,7 @@ import { ArrowUpRight } from "lucide-react"
 import { FollowButton } from "@/components/follow-button"
 import { PlaceCard } from "@/components/place-card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { boards, findProfile, listPlaces } from "@/lib/data"
+import { findProfile, listCovens, listPlaces } from "@/lib/data"
 
 export async function generateMetadata({
   params,
@@ -24,7 +24,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
   if (!profile) notFound()
 
   const finds = allPlaces.filter((place) => place.authorId === profile.id)
-  const profileBoards = boards.filter((board) => board.ownerId === profile.id)
+  const profileCovens = await listCovens(profile.id)
   const authEnabled =
     Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) &&
     Boolean(process.env.CLERK_SECRET_KEY)
@@ -53,22 +53,22 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
           <div className="mb-5 flex items-end justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#a65030]">Collections</p>
-              <h2 className="mt-1 font-serif text-4xl">Boards</h2>
+              <h2 className="mt-1 font-serif text-4xl">Covens</h2>
             </div>
           </div>
-          {profileBoards.length ? (
+          {profileCovens.length ? (
             <div className="grid gap-5 md:grid-cols-2">
-              {profileBoards.map((board) => {
-                const previews = board.placeIds.slice(0, 3).flatMap((placeId) => allPlaces.find((place) => place.id === placeId) ?? [])
+              {profileCovens.map((coven) => {
+                const previews = coven.placeIds.slice(0, 3).flatMap((placeId) => allPlaces.find((place) => place.id === placeId) ?? [])
                 return (
-                  <Link key={board.id} href={`/board/${board.id}`} className="group overflow-hidden rounded-2xl border border-black/10 bg-[#e9e4da]">
+                  <Link key={coven.id} href={`/coven/${coven.id}`} className="group overflow-hidden rounded-2xl border border-black/10 bg-[#e9e4da]">
                     <div className="grid h-56 grid-cols-3 gap-1">
                       {previews.map((place) => (
                         <Image key={place.id} src={place.coverUrl} alt="" width={500} height={500} className="h-full w-full object-cover transition group-hover:scale-[1.02]" />
                       ))}
                     </div>
                     <div className="flex items-center justify-between p-5">
-                      <div><h3 className="font-serif text-2xl">{board.title}</h3><p className="text-xs text-[#77776d]">{board.placeIds.length} places</p></div>
+                      <div><h3 className="font-serif text-2xl">{coven.title}</h3><p className="text-xs text-[#77776d]">{coven.placeIds.length} places</p></div>
                       <ArrowUpRight className="size-5" />
                     </div>
                   </Link>
@@ -76,7 +76,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
               })}
             </div>
           ) : (
-            <p className="rounded-2xl border border-dashed border-black/20 p-8 text-sm text-[#77776d]">No public boards yet.</p>
+            <p className="rounded-2xl border border-dashed border-black/20 p-8 text-sm text-[#77776d]">No public covens yet.</p>
           )}
         </div>
 

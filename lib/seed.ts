@@ -1,4 +1,4 @@
-import type { Board, Place, PlaceTag, Profile } from "@/lib/types"
+import type { Coven, Place, PlaceTag, Profile } from "@/lib/types"
 
 const photoIds = [
   "photo-1600566753190-17f0baa2a6c3",
@@ -114,10 +114,10 @@ const concepts: Array<{
 ]
 
 const regions = [
-  { label: "Maine", lat: 44.31, lng: -69.78 },
-  { label: "New Mexico", lat: 35.69, lng: -105.94 },
-  { label: "Oregon", lat: 44.05, lng: -121.32 },
-  { label: "Michigan", lat: 44.76, lng: -85.62 },
+  { label: "Maine", lat: 44.31, lng: -69.78, zip: "04901" },
+  { label: "New Mexico", lat: 35.69, lng: -105.94, zip: "87501" },
+  { label: "Oregon", lat: 44.05, lng: -121.32, zip: "97701" },
+  { label: "Michigan", lat: 44.76, lng: -85.62, zip: "49684" },
 ]
 
 export const places: Place[] = Array.from({ length: 72 }, (_, index) => {
@@ -133,7 +133,8 @@ export const places: Place[] = Array.from({ length: 72 }, (_, index) => {
     title: index < concepts.length ? concept.title : `${concept.title} · ${region.label}`,
     story: concept.story,
     location: region.label,
-    address: index % 3 === 0 ? `${140 + index} Field Note Road, ${region.label}` : undefined,
+    address: index % 3 === 0 ? `${140 + index} Field Note Road, ${region.label} ${region.zip}` : undefined,
+    zip: region.zip,
     lat: region.lat + ((index % 9) - 4) * 0.18,
     lng: region.lng + ((index % 7) - 3) * 0.22,
     tags: concept.tags,
@@ -152,7 +153,7 @@ export const places: Place[] = Array.from({ length: 72 }, (_, index) => {
   }
 })
 
-export const boards: Board[] = [
+export const covens: Coven[] = [
   {
     id: "quiet-retreats",
     ownerId: "mara",
@@ -184,8 +185,8 @@ export function getProfile(username: string) {
   return profiles.find((profile) => profile.username === username || profile.id === username)
 }
 
-export function getBoard(id: string) {
-  return boards.find((board) => board.id === id)
+export function getCoven(id: string) {
+  return covens.find((coven) => coven.id === id)
 }
 
 export function getAuthor(authorId: string) {

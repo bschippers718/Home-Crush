@@ -7,7 +7,7 @@ export default function SignInPage() {
     return (
       <main className="grid min-h-[70vh] place-items-center px-4 text-center">
         <div>
-          <h1 className="font-serif text-5xl">Home Crush is in demo mode.</h1>
+          <h1 className="font-serif text-5xl">Haunt is in demo mode.</h1>
           <p className="mt-3 text-[#67685f]">Add Clerk keys to enable accounts and publishing.</p>
           <Button asChild className="mt-6 rounded-full"><Link href="/">Keep exploring</Link></Button>
         </div>

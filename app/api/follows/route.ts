@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   await supabase.from("profiles").upsert({
     clerk_id: userId,
     username: user?.username ?? `neighbor-${userId.slice(-8).toLowerCase()}`,
-    display_name: user?.fullName ?? user?.firstName ?? "Home Crush neighbor",
+    display_name: user?.fullName ?? user?.firstName ?? "Haunt neighbor",
     avatar_url: user?.imageUrl,
   })
 

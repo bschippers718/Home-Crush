@@ -19,28 +19,28 @@ export async function POST(request: Request) {
   await supabase.from("profiles").upsert({
     clerk_id: userId,
     username: user?.username ?? `neighbor-${userId.slice(-8).toLowerCase()}`,
-    display_name: user?.fullName ?? user?.firstName ?? "Home Crush neighbor",
+    display_name: user?.fullName ?? user?.firstName ?? "Haunt neighbor",
     avatar_url: user?.imageUrl,
   })
 
-  let { data: board } = await supabase.from("boards").select("id").eq("owner_id", userId).eq("title", "My favorites").maybeSingle()
-  if (!board) {
+  let { data: coven } = await supabase.from("covens").select("id").eq("owner_id", userId).eq("title", "My favorites").maybeSingle()
+  if (!coven) {
     const created = await supabase
-      .from("boards")
+      .from("covens")
       .insert({ owner_id: userId, title: "My favorites", description: "Places I want to remember." })
       .select("id")
       .single()
-    board = created.data
+    coven = created.data
   }
-  if (!board) return NextResponse.json({ error: "Could not create a board." }, { status: 500 })
+  if (!coven) return NextResponse.json({ error: "Could not create a coven." }, { status: 500 })
 
-  const { data: existing } = await supabase.from("board_saves").select("board_id").eq("board_id", board.id).eq("place_id", placeId).maybeSingle()
+  const { data: existing } = await supabase.from("coven_saves").select("coven_id").eq("coven_id", coven.id).eq("place_id", placeId).maybeSingle()
   if (existing) {
-    await supabase.from("board_saves").delete().eq("board_id", board.id).eq("place_id", placeId)
+    await supabase.from("coven_saves").delete().eq("coven_id", coven.id).eq("place_id", placeId)
     return NextResponse.json({ saved: false })
   }
 
-  const { error } = await supabase.from("board_saves").insert({ board_id: board.id, place_id: placeId, saved_by: userId })
+  const { error } = await supabase.from("coven_saves").insert({ coven_id: coven.id, place_id: placeId, saved_by: userId })
   if (error) return NextResponse.json({ error: "Could not save this place." }, { status: 500 })
   return NextResponse.json({ saved: true })
 }

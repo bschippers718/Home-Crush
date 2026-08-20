@@ -1,21 +1,24 @@
-# Home Crush
+# Haunt
 
-Home Crush is a Pinterest-style social network for exploring and sharing unusual homes. The core object is a **Place**: photographs, a short story, tags, and an optional address contributed by a person—not a scraped real estate listing.
+**Houses that stay with you.**
 
-The visual direction is an independent design annual: warm paper, large photography, editorial type, and quiet controls. The app includes:
+Haunt is a taste-magazine social network for strange, beautiful, and unforgettable homes. A Place is a person’s photographs, short story, tags, and optional address—not a scraped real estate listing.
 
-- A responsive masonry Explore feed with 72 editorial seed Places
-- Search and eight category filters
-- Place stories, photo galleries, author attribution, approximate location, and saves
-- Post-a-Find, profile, board, and lightweight map screens
-- Clerk sign-in, sign-up, and user controls when configured
-- Supabase Postgres, Row Level Security, and Storage support
-- An optional, cached RentCast listing snapshot for a single contributed address
-- A fully browsable local demo mode when external service keys are absent
+## What ships
+
+- Editorial masonry Explore feed with search, eight filters, and 72 seeded Places
+- **Daily Haunt:** seven deterministic picks per America/New_York calendar day, including community Places, with signed-in streaks
+- Place stories, galleries, reactions, designed Open Graph share cards, and approximate map pins
+- Four reactions: “I’d live here,” “This haunts me,” “I’d film here,” and “Too much”
+- **Covens** for gathering saved Places, plus profiles and follows
+- Signed-in Post a Find flow with Supabase Storage uploads
+- Official Zillow Research ZIP market snapshots with clear attribution
+- Optional RentCast address-level listing overlay
+- Full seed fallback when Clerk or Supabase is absent
 
 ## Run locally
 
-Requirements: Node.js 20.9+ and pnpm.
+Requires Node.js 20.9+ and pnpm.
 
 ```bash
 pnpm install
@@ -23,9 +26,7 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Then open [http://localhost:3000](http://localhost:3000). Empty environment values are valid: Explore, Place, Profile, Board, and Map use the bundled seed collection, while demo saves are kept in `localStorage`.
-
-Useful checks:
+Empty environment values are valid. Explore, Daily Haunt, Place, Profile, Coven, and Map use committed data; demo saves and reactions use `localStorage`.
 
 ```bash
 pnpm lint
@@ -34,35 +35,65 @@ pnpm build
 
 ## Environment variables
 
-| Variable | Required | Used for |
+| Variable | Required | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | No | Clerk browser SDK |
-| `CLERK_SECRET_KEY` | No | Server-side authentication and protected mutations |
+| `CLERK_SECRET_KEY` | No | Server authentication and protected mutations |
 | `NEXT_PUBLIC_SUPABASE_URL` | No | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Public reads through RLS |
-| `SUPABASE_SERVICE_ROLE_KEY` | No | Server-only writes and photo uploads; never expose this value |
-| `RENTCAST_API_KEY` | No | Server-only lookup of one contributed address |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Public reads protected by RLS |
+| `SUPABASE_SERVICE_ROLE_KEY` | No | Server-only writes, refreshes, and uploads |
+| `RENTCAST_API_KEY` | No | Server-only single-address listing overlay |
+| `BRIDGE_SERVER_TOKEN` | No | Reserved for approved Bridge access; the stub is intentionally unused |
+| `CRON_SECRET` | For cron | Protects the Zillow Research refresh endpoint |
 
-Clerk mode is enabled only when both Clerk keys exist. Publishing and persisted saves/follows additionally require all three Supabase values. Add the same variables to the appropriate Vercel environments before deployment.
+Clerk mode requires both Clerk keys. Persisted posts, covens, reactions, follows, streaks, and uploads additionally require Supabase.
 
-## Supabase setup
+## Supabase
 
 1. Create a Supabase project.
-2. Open the SQL editor and paste/run `supabase/migrations/20260820112140_init_home_crush.sql`. It creates the schema, indexes, RLS policies, public `place-photos` bucket, example profiles/boards, and 72 rows marked `source = 'seed'`.
-3. In Clerk, use **Connect with Supabase** so Clerk session tokens contain `role: authenticated`.
-4. In Supabase, open **Authentication → Third-Party Auth** and add the Clerk integration.
-5. Copy the project URL, anon key, and service-role key to `.env.local`.
+2. Run `supabase/migrations/20260820112140_init_home_crush.sql` in the SQL editor. It creates profiles, Places, photos, covens, reactions, follows, Daily Haunt visits, Zillow Research snapshots, indexes, RLS policies, the public photo bucket, and seed rows.
+3. Use Clerk’s **Connect with Supabase** setup so session tokens contain `role: authenticated`.
+4. Add Clerk under Supabase **Authentication → Third-Party Auth**.
+5. Add project credentials to `.env.local`.
 
-The application performs public reads with the anon key. Authenticated writes go through server routes that verify Clerk and use the service-role key. The migration also includes direct-client RLS policies based on the Clerk token `sub` claim, so ownership remains enforced if the client integration is expanded later.
+Public reads use the anon key. Server mutations verify Clerk before using the service role. Direct-client RLS policies use the Clerk token `sub` claim and are included for future expansion.
 
-## Data and rights
+## Zillow Research data
 
-Bundled Places are fictional editorial examples with original short stories and clearly attributed placeholder photography URLs from Unsplash. They are not live inventory and do not imply availability, ownership, or representation.
+Haunt’s official Zillow data is aggregate **Zillow Research public CSV data**, not listing data:
 
-Community data is user-generated: people upload their own photos, write a story, choose tags, and may optionally add an address. Home Crush does not scrape or ingest Zillow, Redfin, Realtor.com, or any other listing portal, and it does not claim IDX or MLS display rights.
+- Zillow Home Value Index (ZHVI), shown as typical ZIP value
+- For-sale inventory
+- New listings
+- Median list price
+- Mean days to pending
 
-When `RENTCAST_API_KEY` is present and a Place has an address, the detail screen makes one server-only address query to RentCast's active sale endpoint. Next.js caches that response for about 24 hours. A matching result is displayed narrowly as “Currently listed · $X · Agent,” with a verification note. No key means no lookup and no listing badge.
+The app reads `data/zillow-research.json` first-class as a committed fallback for seed ZIPs. The current file records its source URL, generation time, and data vintage. Refresh it locally with:
 
-## Deploy to Vercel
+```bash
+pnpm refresh:zillow
+```
 
-Import the repository into Vercel, select the default Next.js settings, add the environment variables you intend to use, and deploy. The app builds and runs without credentials in demo mode.
+`scripts/refresh-zillow-research.ts` downloads the official CSV endpoints, parses the latest complete period, rewrites the committed seed snapshot, and also upserts Supabase when credentials exist. Run `pnpm refresh:zillow -- --all` to ingest ZIP and metro rows into Supabase.
+
+`vercel.json` invokes `/api/cron/zillow-research` each Wednesday at 10:00 UTC, after Zillow’s usual Tuesday update. The route downloads ZIP and metro series and stores them in Supabase; set `CRON_SECRET` in Vercel. Monthly series are generally updated around the 16th. Zillow occasionally changes CSV paths, so refresh failures are surfaced rather than silently substituting values.
+
+Every market panel says **“Data provided by Zillow Research”**, links to [Zillow Research Housing Data](https://www.zillow.com/research/data/), identifies the ZIP and vintage, and explains that ZHVI is aggregate market context—not an appraisal for a Place.
+
+## Listings and outbound Zillow links
+
+`lib/data/listings.ts` keeps listing providers separate from Zillow Research:
+
+- RentCast is optional and performs one cached address lookup when `RENTCAST_API_KEY` exists.
+- Bridge is an inert provider stub. Listing-level Zillow/MLS access requires partner approval; apply through [Bridge Interactive](https://www.bridgeinteractive.com/).
+- “View address search on Zillow” is only an outbound URL built from the contributor-provided address. Haunt never fetches that page.
+
+Haunt does not scrape Zillow, Redfin, Realtor.com, or any listing portal. It uses no RapidAPI Zillow wrapper, Zillapi, or RealtyAPI. It does not call aggregate Research metrics listing inventory, and it does not claim IDX/MLS display rights.
+
+## Data and media
+
+The bundled 72 Places are fictional editorial examples marked `source = 'seed'`, with original short stories and placeholder Unsplash image URLs. They do not imply sale status, ownership, representation, or availability. Community Places are user-generated; contributors must own or have permission to share their media, and exact addresses are optional.
+
+## Deploy
+
+Import the existing GitHub repository into Vercel, use the default Next.js settings, add only the environment variables you need, and deploy. Haunt builds and remains browsable without credentials.
