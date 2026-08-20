@@ -1,17 +1,15 @@
-import { Header } from "@/components/header"
-import { Feed } from "@/components/feed"
-import { CreatePostButton } from "@/components/create-post-button"
+import { ExploreClient } from "@/components/explore-client"
+import { listPlaces } from "@/lib/data"
 
-export default function HomePage() {
-  return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <main className="max-w-2xl mx-auto px-4 py-6">
-        <div className="mb-6">
-          <CreatePostButton />
-        </div>
-        <Feed />
-      </main>
-    </div>
-  )
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ focus?: string }>
+}) {
+  const [allPlaces, query] = await Promise.all([listPlaces(), searchParams])
+  const authEnabled =
+    Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) &&
+    Boolean(process.env.CLERK_SECRET_KEY)
+
+  return <ExploreClient places={allPlaces} authEnabled={authEnabled} focusSearch={query.focus === "search"} />
 }
