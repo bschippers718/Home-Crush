@@ -60,6 +60,10 @@ export function ExploreClient({
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#77776d]" />
               <Input
                 ref={searchRef}
+                id="place-search"
+                name="place-search"
+                aria-label="Search places"
+                autoComplete="off"
                 autoFocus={focusSearch}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}

@@ -115,9 +115,11 @@ export async function findCoven(id: string): Promise<{ coven: Coven; places: Pla
     .maybeSingle()
 
   if (!data) return undefined
-  const savedPlaces = (data.coven_saves ?? []).flatMap((save: { places?: PlaceRow | null }) =>
-    save.places ? [rowToPlace(save.places as PlaceRow)] : [],
-  )
+  const saves = data.coven_saves as unknown as Array<{ places: PlaceRow | PlaceRow[] | null }>
+  const savedPlaces = (saves ?? []).flatMap((save) => {
+    const place = Array.isArray(save.places) ? save.places[0] : save.places
+    return place ? [rowToPlace(place)] : []
+  })
 
   return {
     coven: {

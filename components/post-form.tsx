@@ -37,7 +37,7 @@ function FindFields({
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <Label htmlFor="title">Give this place a name</Label>
-          <Input id="title" name="title" required maxLength={100} placeholder="The house under the old oak" className="mt-2 h-12 bg-white/35 text-base" />
+          <Input id="title" name="title" autoComplete="off" required maxLength={100} placeholder="The house under the old oak" className="mt-2 h-12 bg-white/35 text-base" />
         </div>
         <div className="sm:col-span-2">
           <Label htmlFor="story">Tell the short story</Label>
@@ -47,8 +47,9 @@ function FindFields({
           <Label>What kind of find is it?</Label>
           <div className="mt-3 flex flex-wrap gap-2">
             {PLACE_TAGS.map((tag) => (
-              <label key={tag} className={`cursor-pointer rounded-full border px-3.5 py-2 text-xs font-medium transition ${tags.includes(tag) ? "border-[#272b24] bg-[#272b24] text-white" : "border-black/15"}`}>
+              <label htmlFor={`tag-${tag.replaceAll(/[^a-zA-Z0-9]/g, "-")}`} key={tag} className={`cursor-pointer rounded-full border px-3.5 py-2 text-xs font-medium transition ${tags.includes(tag) ? "border-[#272b24] bg-[#272b24] text-white" : "border-black/15"}`}>
                 <input
+                  id={`tag-${tag.replaceAll(/[^a-zA-Z0-9]/g, "-")}`}
                   type="checkbox"
                   name="tags"
                   value={tag}
@@ -64,7 +65,7 @@ function FindFields({
           <Label htmlFor="address">Address <span className="font-normal text-[#77776d]">(optional)</span></Label>
           <div className="relative mt-2">
             <MapPin className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#77776d]" />
-            <Input id="address" name="address" placeholder="Street, city, state, ZIP" className="h-12 bg-white/35 pl-10" />
+            <Input id="address" name="address" autoComplete="street-address" placeholder="Street, city, state, ZIP" className="h-12 bg-white/35 pl-10" />
           </div>
           <p className="mt-2 text-xs text-[#77776d]">Only share an address you have permission to publish. You can leave this blank.</p>
         </div>
