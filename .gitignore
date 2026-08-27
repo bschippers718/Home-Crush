@@ -35,3 +35,7 @@ coverage/
 # Misc
 *.log
 
+.clerk/
+supabase/.temp/
+AGENTS.md
+CLAUDE.md
