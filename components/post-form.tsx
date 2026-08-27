@@ -1,6 +1,6 @@
 "use client"
 
-import { FormEvent, useState } from "react"
+import { FormEvent, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { ImagePlus, Loader2, MapPin, Upload } from "lucide-react"
 import { useAuth, useClerk } from "@clerk/nextjs"
@@ -20,19 +20,55 @@ function FindFields({
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }) {
   const [tags, setTags] = useState<string[]>([])
+  const [tagError, setTagError] = useState(false)
+  const [previews, setPreviews] = useState<string[]>([])
+
+  useEffect(() => {
+    return () => previews.forEach((preview) => URL.revokeObjectURL(preview))
+  }, [previews])
 
   return (
-    <form onSubmit={onSubmit} className="space-y-7">
+    <form
+      onSubmit={(event) => {
+        if (!tags.length) {
+          event.preventDefault()
+          setTagError(true)
+          return
+        }
+        onSubmit(event)
+      }}
+      className="space-y-7"
+    >
       <div>
         <Label htmlFor="photos" className="mb-2 text-xs uppercase tracking-[0.13em]">Photos</Label>
-        <label htmlFor="photos" className="grid min-h-56 cursor-pointer place-items-center rounded-2xl border border-dashed border-black/25 bg-white/25 transition hover:bg-white/50">
-          <span className="text-center">
+        <label htmlFor="photos" className="grid min-h-56 cursor-pointer place-items-center overflow-hidden rounded-2xl border border-dashed border-black/25 bg-white/25 transition hover:bg-white/50">
+          {previews.length ? (
+            <span className="grid h-56 w-full grid-cols-3 gap-1">
+              {previews.slice(0, 5).map((preview, index) => (
+                // Blob previews are local browser resources and cannot use next/image.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={preview} src={preview} alt={`Selected photo ${index + 1}`} className="h-full min-w-0 object-cover" />
+              ))}
+            </span>
+          ) : <span className="text-center">
             <ImagePlus className="mx-auto mb-3 size-7 text-[#a65030]" />
             <span className="block font-medium">Drop in up to five photos</span>
             <span className="mt-1 block text-xs text-[#77776d]">JPG, PNG, or WebP · 10 MB each</span>
-          </span>
+          </span>}
         </label>
-        <Input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required className="sr-only" />
+        <Input
+          id="photos"
+          name="photos"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          required
+          className="sr-only"
+          onChange={(event) => {
+            const files = Array.from(event.target.files ?? []).slice(0, 5)
+            setPreviews(files.map((file) => URL.createObjectURL(file)))
+          }}
+        />
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
@@ -55,12 +91,21 @@ function FindFields({
                   name="tags"
                   value={tag}
                   className="sr-only"
-                  onChange={(event) => setTags(event.target.checked ? [...tags, tag] : tags.filter((item) => item !== tag))}
+                  onChange={(event) => {
+                    setTagError(false)
+                    setTags((current) => event.target.checked ? [...current, tag] : current.filter((item) => item !== tag))
+                  }}
                 />
                 {tag}
               </label>
             ))}
           </div>
+          {tagError && <p className="mt-2 text-xs font-medium text-[#a65030]">Choose at least one tag.</p>}
+        </div>
+        <div className="sm:col-span-2">
+          <Label htmlFor="location">Town or city</Label>
+          <Input id="location" name="location" autoComplete="address-level2" required placeholder="Blue Hill, Maine" className="mt-2 h-12 bg-white/35" />
+          <p className="mt-2 text-xs text-[#77776d]">Used to place your find approximately on the map.</p>
         </div>
         <div className="sm:col-span-2">
           <Label htmlFor="address">Address <span className="font-normal text-[#77776d]">(optional)</span></Label>

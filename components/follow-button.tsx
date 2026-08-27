@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useAuth, useClerk } from "@clerk/nextjs"
 import { Button } from "@/components/ui/button"
 
@@ -18,6 +18,14 @@ function ClerkFollowButton({ profileId }: { profileId: string }) {
   const { openSignIn } = useClerk()
   const [following, setFollowing] = useState(false)
 
+  useEffect(() => {
+    if (!isSignedIn) return
+    fetch(`/api/follows?profileId=${encodeURIComponent(profileId)}`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((result: { following?: boolean } | null) => setFollowing(Boolean(result?.following)))
+      .catch(() => undefined)
+  }, [isSignedIn, profileId])
+
   async function toggle() {
     if (!isSignedIn) return openSignIn()
     const response = await fetch("/api/follows", {
@@ -25,7 +33,10 @@ function ClerkFollowButton({ profileId }: { profileId: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ profileId }),
     })
-    if (response.ok) setFollowing(!following)
+    if (response.ok) {
+      const result = (await response.json()) as { following: boolean }
+      setFollowing(result.following)
+    }
   }
 
   return (

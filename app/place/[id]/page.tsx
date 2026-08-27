@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button"
 import { findPlace } from "@/lib/data"
 import { getListingOverlay, getZillowOutboundUrl } from "@/lib/data/listings"
 import { getZillowResearchByZip, ZILLOW_RESEARCH_ATTRIBUTION, ZILLOW_RESEARCH_SOURCE } from "@/lib/data/zillow-research"
-import { getAuthor } from "@/lib/seed"
+
+const formatCurrency = (value?: number) => value == null ? "—" : `$${Math.round(value).toLocaleString()}`
+const formatNumber = (value?: number) => value == null ? "—" : Math.round(value).toLocaleString()
 
 export async function generateMetadata({
   params,
@@ -33,7 +35,7 @@ export default async function PlacePage({ params }: { params: Promise<{ id: stri
     getZillowResearchByZip(place.zip),
   ])
   const zillowUrl = getZillowOutboundUrl(place.address)
-  const author = getAuthor(place.authorId)
+  const author = place.author
   const authEnabled =
     Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) &&
     Boolean(process.env.CLERK_SECRET_KEY)
@@ -113,7 +115,7 @@ export default async function PlacePage({ params }: { params: Promise<{ id: stri
           )}
 
           {place.lat && place.lng && (
-            <Link href="/map" className="group block overflow-hidden rounded-2xl border border-black/10 bg-[#d9ddcf]">
+            <Link href={`/map?place=${encodeURIComponent(place.id)}`} className="group block overflow-hidden rounded-2xl border border-black/10 bg-[#d9ddcf]">
               <div className="map-grid relative h-56">
                 <span className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#a65030] text-white shadow-xl transition group-hover:scale-110">
                   <MapPin />
@@ -144,10 +146,12 @@ export default async function PlacePage({ params }: { params: Promise<{ id: stri
                 </div>
                 <span className="rounded-full border border-black/10 px-2 py-1 text-[9px] uppercase tracking-wider">Research data</span>
               </div>
-              <dl className="mt-5 grid grid-cols-3 gap-3">
-                <div><dt className="text-[10px] text-[#77776d]">Typical value</dt><dd className="mt-1 font-serif text-xl">${Math.round(market.typicalValue ?? 0).toLocaleString()}</dd></div>
-                <div><dt className="text-[10px] text-[#77776d]">For sale</dt><dd className="mt-1 font-serif text-xl">{Math.round(market.forSaleInventory ?? 0).toLocaleString()}</dd></div>
-                <div><dt className="text-[10px] text-[#77776d]">New listings</dt><dd className="mt-1 font-serif text-xl">{Math.round(market.newListings ?? 0).toLocaleString()}</dd></div>
+              <dl className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <div><dt className="text-[10px] text-[#77776d]">Typical value</dt><dd className="mt-1 font-serif text-xl">{formatCurrency(market.typicalValue)}</dd></div>
+                <div><dt className="text-[10px] text-[#77776d]">For sale</dt><dd className="mt-1 font-serif text-xl">{formatNumber(market.forSaleInventory)}</dd></div>
+                <div><dt className="text-[10px] text-[#77776d]">New listings</dt><dd className="mt-1 font-serif text-xl">{formatNumber(market.newListings)}</dd></div>
+                <div><dt className="text-[10px] text-[#77776d]">Median list price</dt><dd className="mt-1 font-serif text-xl">{formatCurrency(market.medianListPrice)}</dd></div>
+                <div><dt className="text-[10px] text-[#77776d]">Days to pending</dt><dd className="mt-1 font-serif text-xl">{formatNumber(market.daysToPending)}</dd></div>
               </dl>
               <a href={ZILLOW_RESEARCH_SOURCE} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-1 text-[10px] font-medium text-[#62685a] underline underline-offset-2">
                 {ZILLOW_RESEARCH_ATTRIBUTION} <ExternalLink className="size-3" />
@@ -158,7 +162,7 @@ export default async function PlacePage({ params }: { params: Promise<{ id: stri
 
           {zillowUrl && (
             <Button asChild variant="outline" className="w-full rounded-full">
-              <a href={zillowUrl} target="_blank" rel="noreferrer" title="Opens an outbound address search; Haunt does not fetch this page">View on Zillow <ExternalLink /></a>
+              <a href={zillowUrl} target="_blank" rel="noreferrer" title="Opens an outbound address search; Haunt does not fetch this page">Search this address on Zillow <ExternalLink /></a>
             </Button>
           )}
         </aside>

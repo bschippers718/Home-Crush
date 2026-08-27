@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
+import { auth } from "@clerk/nextjs/server"
 import { PlaceCard } from "@/components/place-card"
 import { Button } from "@/components/ui/button"
 import { findCoven } from "@/lib/data"
@@ -15,12 +16,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function CovenPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const result = await findCoven(id)
-  if (!result) notFound()
-  const owner = getAuthor(result.coven.ownerId)
   const authEnabled =
     Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) &&
     Boolean(process.env.CLERK_SECRET_KEY)
+  const viewerId = authEnabled ? (await auth()).userId : null
+  const result = await findCoven(id, viewerId)
+  if (!result) notFound()
+  const owner = getAuthor(result.coven.ownerId)
 
   return (
     <main className="mx-auto max-w-[1500px] px-4 py-8 sm:px-6 sm:py-12">

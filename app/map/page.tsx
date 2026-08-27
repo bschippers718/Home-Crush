@@ -7,7 +7,11 @@ export const metadata: Metadata = {
   description: "Wander an approximate map of places gathered on Haunt.",
 }
 
-export default async function MapPage() {
-  const places = await listPlaces()
-  return <MapView places={places} />
+export default async function MapPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ place?: string }>
+}) {
+  const [places, query] = await Promise.all([listPlaces(), searchParams])
+  return <MapView places={places} initialPlaceId={query.place} />
 }

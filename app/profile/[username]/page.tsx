@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { auth } from "@clerk/nextjs/server"
 import { ArrowUpRight } from "lucide-react"
 import { FollowButton } from "@/components/follow-button"
 import { PlaceCard } from "@/components/place-card"
@@ -24,10 +25,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ userna
   if (!profile) notFound()
 
   const finds = allPlaces.filter((place) => place.authorId === profile.id)
-  const profileCovens = await listCovens(profile.id)
   const authEnabled =
     Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) &&
     Boolean(process.env.CLERK_SECRET_KEY)
+  const currentUserId = authEnabled ? (await auth()).userId : null
+  const profileCovens = await listCovens(profile.id, currentUserId === profile.id)
 
   return (
     <main>

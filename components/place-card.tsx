@@ -3,11 +3,10 @@ import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { CompactHauntReaction } from "@/components/reactions"
 import { SaveButton } from "@/components/save-button"
-import { getAuthor } from "@/lib/seed"
 import type { Place } from "@/lib/types"
 
 export function PlaceCard({ place, authEnabled }: { place: Place; authEnabled: boolean }) {
-  const author = getAuthor(place.authorId)
+  const author = place.author
 
   return (
     <article className="group mb-7 break-inside-avoid">

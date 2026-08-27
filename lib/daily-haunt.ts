@@ -1,4 +1,5 @@
 import type { Place } from "@/lib/types"
+import { createAdminSupabaseClient } from "@/lib/supabase"
 
 export const DAILY_HAUNT_TIME_ZONE = "America/New_York"
 
@@ -52,6 +53,33 @@ export function pickDailyHaunt(places: Place[], date = getDailyHauntDate()) {
   }
 
   return shuffled.slice(0, 7)
+}
+
+export async function getDailyHauntSet(places: Place[], date = getDailyHauntDate()) {
+  const supabase = createAdminSupabaseClient()
+  if (!supabase) return pickDailyHaunt(places, date)
+
+  const { data } = await supabase
+    .from("daily_haunt_sets")
+    .select("place_ids")
+    .eq("haunt_date", date)
+    .maybeSingle()
+
+  if (data?.place_ids?.length) {
+    const byId = new Map(places.map((place) => [place.id, place]))
+    const persisted = (data.place_ids as string[]).flatMap((id) => byId.get(id) ?? [])
+    if (persisted.length === 7) return persisted
+  }
+
+  const selected = pickDailyHaunt(places, date)
+  const { error } = await supabase
+    .from("daily_haunt_sets")
+    .upsert(
+      { haunt_date: date, place_ids: selected.map((place) => place.id) },
+      { onConflict: "haunt_date" },
+    )
+  if (error) console.error("Daily Haunt set persistence failed", error)
+  return selected
 }
 
 export function previousCalendarDate(date: string) {

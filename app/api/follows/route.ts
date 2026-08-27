@@ -2,6 +2,27 @@ import { auth, currentUser } from "@clerk/nextjs/server"
 import { NextResponse } from "next/server"
 import { createAdminSupabaseClient } from "@/lib/supabase"
 
+export async function GET(request: Request) {
+  if (!process.env.CLERK_SECRET_KEY) {
+    return NextResponse.json({ error: "Authentication is not configured." }, { status: 503 })
+  }
+  const { userId } = await auth()
+  if (!userId) return NextResponse.json({ error: "Sign in to view follows." }, { status: 401 })
+  const profileId = new URL(request.url).searchParams.get("profileId")
+  if (!profileId) return NextResponse.json({ error: "A profile is required." }, { status: 400 })
+
+  const supabase = createAdminSupabaseClient()
+  if (!supabase) return NextResponse.json({ error: "Supabase is not configured." }, { status: 503 })
+  const { data } = await supabase
+    .from("follows")
+    .select("follower_id")
+    .eq("follower_id", userId)
+    .eq("following_id", profileId)
+    .maybeSingle()
+
+  return NextResponse.json({ following: Boolean(data) })
+}
+
 export async function POST(request: Request) {
   if (!process.env.CLERK_SECRET_KEY) {
     return NextResponse.json({ error: "Authentication is not configured." }, { status: 503 })

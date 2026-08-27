@@ -63,53 +63,81 @@ function parseCsvLine(line: string) {
   return values
 }
 
-function parseMetricCsv(
-  csv: string,
+async function parseMetricResponse(
+  response: Response,
   metric: MetricKey,
   geography: Geography,
   wantedRegionIds?: Set<string>,
+  wantedRegionNames?: Set<string>,
 ) {
-  const lines = csv.trim().split(/\r?\n/)
-  const headers = parseCsvLine(lines[0])
-  const dateIndexes = headers
-    .map((header, index) => ({ header, index }))
-    .filter(({ header }) => /^\d{4}-\d{2}-\d{2}$/.test(header))
-    .reverse()
-
-  const regionNameIndex = headers.indexOf("RegionName")
-  const regionIdIndex = headers.indexOf("RegionID")
-  const stateIndex = headers.indexOf("State")
   const results: Array<ZillowResearchSnapshot & Partial<Record<MetricKey, number>>> = []
+  let headers: string[] | undefined
+  let dateIndexes: Array<{ header: string; index: number }> = []
+  let regionNameIndex = -1
+  let regionIdIndex = -1
+  let stateIndex = -1
 
-  for (const line of lines.slice(1)) {
+  function processLine(line: string) {
+    if (!headers) {
+      headers = parseCsvLine(line)
+      dateIndexes = headers
+        .map((header, index) => ({ header, index }))
+        .filter(({ header }) => /^\d{4}-\d{2}-\d{2}$/.test(header))
+        .reverse()
+      regionNameIndex = headers.indexOf("RegionName")
+      regionIdIndex = headers.indexOf("RegionID")
+      stateIndex = headers.indexOf("State")
+      return
+    }
     const columns = parseCsvLine(line)
     const rawRegionId = geography === "Zip" ? columns[regionNameIndex]?.padStart(5, "0") : columns[regionIdIndex]
-    if (!rawRegionId || (wantedRegionIds && !wantedRegionIds.has(rawRegionId))) continue
+    const regionName = columns[regionNameIndex] || rawRegionId
+    if (
+      !rawRegionId ||
+      (wantedRegionIds && !wantedRegionIds.has(rawRegionId)) ||
+      (wantedRegionNames && !wantedRegionNames.has(regionName))
+    ) return
 
     const latest = dateIndexes.find(({ index }) => columns[index] && Number.isFinite(Number(columns[index])))
-    if (!latest) continue
+    if (!latest) return
 
     results.push({
       geography: geography.toLowerCase() as "zip" | "metro",
       regionId: rawRegionId,
-      regionName: columns[regionNameIndex] || rawRegionId,
+      regionName,
       state: columns[stateIndex] || undefined,
       asOf: latest.header,
       [metric]: Number(columns[latest.index]),
     })
   }
 
+  if (!response.body) throw new Error("Zillow Research response had no body.")
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ""
+  while (true) {
+    const { value, done } = await reader.read()
+    buffer += decoder.decode(value, { stream: !done })
+    const lines = buffer.split(/\r?\n/)
+    buffer = lines.pop() ?? ""
+    for (const line of lines) if (line) processLine(line)
+    if (done) break
+  }
+  if (buffer) processLine(buffer)
   return results
 }
 
 export async function downloadZillowResearch({
   geographies = ["Zip", "Metro"],
   regionIds,
+  regionNames,
 }: {
   geographies?: Geography[]
   regionIds?: string[]
+  regionNames?: string[]
 } = {}) {
   const wanted = regionIds ? new Set(regionIds) : undefined
+  const wantedNames = regionNames ? new Set(regionNames) : undefined
   const snapshots = new Map<string, ZillowResearchSnapshot>()
 
   await Promise.all(
@@ -118,7 +146,7 @@ export async function downloadZillowResearch({
         const url = csvUrl(metric, geography)
         const response = await fetch(url, { headers: { "User-Agent": "Haunt Zillow Research refresh/1.0" } })
         if (!response.ok) throw new Error(`Zillow Research download failed (${response.status}): ${url}`)
-        const rows = parseMetricCsv(await response.text(), metric.key, geography, wanted)
+        const rows = await parseMetricResponse(response, metric.key, geography, wanted, wantedNames)
 
         for (const row of rows) {
           const key = `${row.geography}:${row.regionId}`

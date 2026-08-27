@@ -75,9 +75,9 @@ The app reads `data/zillow-research.json` first-class as a committed fallback fo
 pnpm refresh:zillow
 ```
 
-`scripts/refresh-zillow-research.ts` downloads the official CSV endpoints, parses the latest complete period, rewrites the committed seed snapshot, and also upserts Supabase when credentials exist. Run `pnpm refresh:zillow -- --all` to ingest ZIP and metro rows into Supabase.
+`scripts/refresh-zillow-research.ts` streams the official CSV endpoints, keeps only the 40 seed ZIPs by default, rewrites the committed seed snapshot, and also upserts Supabase when credentials exist. `pnpm refresh:zillow -- --all` is a deliberately heavy local/admin operation for ingesting every ZIP and metro; it is never used by the production cron.
 
-`vercel.json` invokes `/api/cron/zillow-research` each Wednesday at 10:00 UTC, after Zillow’s usual Tuesday update. The route downloads ZIP and metro series and stores them in Supabase; set `CRON_SECRET` in Vercel. Monthly series are generally updated around the 16th. Zillow occasionally changes CSV paths, so refresh failures are surfaced rather than silently substituting values.
+`vercel.json` invokes `/api/cron/zillow-research` each Wednesday at 10:00 UTC, after Zillow’s usual Tuesday update. The route streams each series and stores only the 40 seed ZIPs plus ten featured metros; set `CRON_SECRET` in Vercel. Monthly series are generally updated around the 16th. Zillow occasionally changes CSV paths, so refresh failures are surfaced rather than silently substituting values.
 
 Every market panel says **“Data provided by Zillow Research”**, links to [Zillow Research Housing Data](https://www.zillow.com/research/data/), identifies the ZIP and vintage, and explains that ZHVI is aggregate market context—not an appraisal for a Place.
 
@@ -94,6 +94,8 @@ Haunt does not scrape Zillow, Redfin, Realtor.com, or any listing portal. It use
 ## Data and media
 
 The bundled 40 Places are individually written fictional editorial examples marked `source = 'seed'`, with distinct towns, stories, and placeholder Unsplash image URLs. They do not imply sale status, ownership, representation, or availability. Community Places are user-generated; contributors must own or have permission to share their media, and exact addresses are optional.
+
+Community town/address text is geocoded once at publish time with Nominatim so the find can appear approximately on the map. Geocoding data is © OpenStreetMap contributors.
 
 ## Deploy
 

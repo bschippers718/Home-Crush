@@ -4,7 +4,7 @@ import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { DailyStreak } from "@/components/daily-streak"
 import { SaveButton } from "@/components/save-button"
-import { getDailyHauntDate, pickDailyHaunt } from "@/lib/daily-haunt"
+import { getDailyHauntDate, getDailyHauntSet } from "@/lib/daily-haunt"
 import { listPlaces } from "@/lib/data"
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default async function DailyHauntPage() {
   const allPlaces = await listPlaces()
   const date = getDailyHauntDate()
-  const dailyPlaces = pickDailyHaunt(allPlaces, date)
+  const dailyPlaces = await getDailyHauntSet(allPlaces, date)
   const authEnabled =
     Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) &&
     Boolean(process.env.CLERK_SECRET_KEY)

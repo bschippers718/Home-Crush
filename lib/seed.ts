@@ -24,7 +24,7 @@ const photoIds = [
   "photo-1518780664697-55e3ad937233",
   "photo-1449844908441-8829872d2607",
   "photo-1600607688066-890987f18a86",
-  "photo-1600566752734-2a0cd6a29a30",
+  "photo-1600585152915-d208bec867a1",
 ]
 
 const image = (id: string, width = 1200, height = 900) =>
@@ -86,6 +86,16 @@ export const profiles: Profile[] = [
     following: 602,
   },
 ]
+
+export const hauntNeighbor: Profile = {
+  id: "haunt-neighbor",
+  username: "neighbor",
+  displayName: "Haunt neighbor",
+  bio: "A member of the Haunt community.",
+  avatarUrl: "",
+  followers: 0,
+  following: 0,
+}
 
 const editorialPlaces: Array<{
   title: string
@@ -149,6 +159,7 @@ export const places: Place[] = editorialPlaces.map((editorial, index) => {
   return {
     id,
     authorId: author.id,
+    author,
     title: editorial.title,
     story: editorial.story,
     location: editorial.location,
@@ -209,5 +220,5 @@ export function getCoven(id: string) {
 }
 
 export function getAuthor(authorId: string) {
-  return profiles.find((profile) => profile.id === authorId) ?? profiles[0]
+  return profiles.find((profile) => profile.id === authorId) ?? hauntNeighbor
 }

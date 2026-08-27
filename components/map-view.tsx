@@ -13,9 +13,24 @@ function position(place: Place) {
   return { left: `${Math.min(96, Math.max(4, x))}%`, top: `${Math.min(94, Math.max(6, y))}%` }
 }
 
-export function MapView({ places }: { places: Place[] }) {
+export function MapView({ places, initialPlaceId }: { places: Place[]; initialPlaceId?: string }) {
   const mapped = places.filter((place) => place.lat && place.lng)
-  const [selected, setSelected] = useState(mapped[0])
+  const [selected, setSelected] = useState<Place | undefined>(
+    mapped.find((place) => place.id === initialPlaceId) ?? mapped[0],
+  )
+
+  if (!selected) {
+    return (
+      <main className="grid min-h-[calc(100vh-8rem)] place-items-center px-4 text-center">
+        <div className="max-w-md rounded-3xl border border-dashed border-black/20 p-10">
+          <MapPin className="mx-auto size-8 text-[#a65030]" />
+          <h1 className="mt-4 font-serif text-4xl">No pins—yet.</h1>
+          <p className="mt-3 text-sm leading-relaxed text-[#68695f]">Places with an approximate location will gather here. Be the first to put one on the map.</p>
+          <Button asChild className="mt-6 rounded-full"><Link href="/post">Post a find</Link></Button>
+        </div>
+      </main>
+    )
+  }
 
   return (
     <div className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-[380px_1fr]">
@@ -24,6 +39,7 @@ export function MapView({ places }: { places: Place[] }) {
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#a65030]">Across the field guide</p>
           <h1 className="mt-1 font-serif text-4xl">Map of places</h1>
           <p className="mt-2 text-sm text-[#696a61]">{mapped.length} approximate pins · editorial and community finds</p>
+          <p className="mt-1 text-[10px] text-[#85867d]">Community geocoding © OpenStreetMap contributors</p>
         </div>
         <div className="divide-y divide-black/10">
           {mapped.map((place) => (

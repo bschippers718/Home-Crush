@@ -25,6 +25,7 @@ export type Profile = {
 export type Place = {
   id: string
   authorId: string
+  author: Profile
   title: string
   story: string
   location: string

@@ -13,6 +13,7 @@ create table public.places (
   author_id text not null references public.profiles(clerk_id) on delete cascade,
   title text not null check (char_length(title) between 3 and 100),
   story text not null check (char_length(story) between 30 and 1200),
+  location text not null,
   address text,
   zip text check (zip is null or zip ~ '^[0-9]{5}$'),
   lat double precision check (lat between -90 and 90),
@@ -84,6 +85,12 @@ create table public.daily_haunt_visits (
   primary key (user_id, visit_date)
 );
 
+create table public.daily_haunt_sets (
+  haunt_date date primary key,
+  place_ids text[] not null check (cardinality(place_ids) = 7),
+  created_at timestamptz not null default now()
+);
+
 create table public.zillow_market_snapshots (
   geography text not null check (geography in ('zip', 'metro')),
   region_id text not null,
@@ -116,6 +123,7 @@ alter table public.coven_saves enable row level security;
 alter table public.follows enable row level security;
 alter table public.place_reactions enable row level security;
 alter table public.daily_haunt_visits enable row level security;
+alter table public.daily_haunt_sets enable row level security;
 alter table public.zillow_market_snapshots enable row level security;
 
 create policy "Profiles are publicly readable" on public.profiles for select using (true);
@@ -180,6 +188,8 @@ create policy "Users read their own Daily Haunt visits" on public.daily_haunt_vi
   using (user_id = (select auth.jwt()->>'sub'));
 create policy "Users create their own Daily Haunt visits" on public.daily_haunt_visits for insert to authenticated
   with check (user_id = (select auth.jwt()->>'sub'));
+
+create policy "Daily Haunt sets are publicly readable" on public.daily_haunt_sets for select using (true);
 
 create policy "Zillow Research snapshots are publicly readable" on public.zillow_market_snapshots for select using (true);
 
