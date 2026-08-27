@@ -82,6 +82,7 @@ export async function listPlaces(): Promise<Place[]> {
     .select("*, profiles(clerk_id,username,display_name,bio,avatar_url), place_photos(url,sort_order)")
     .eq("is_published", true)
     .order("created_at", { ascending: false })
+    .order("id", { ascending: true })
     .limit(100)
 
   if (error || !data?.length) return places

@@ -47,7 +47,7 @@ function FindFields({
               {previews.slice(0, 5).map((preview, index) => (
                 // Blob previews are local browser resources and cannot use next/image.
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={preview} src={preview} alt={`Selected photo ${index + 1}`} className="h-full min-w-0 object-cover" />
+                <img key={preview} src={preview} alt={`Selected photo ${index + 1}`} className="h-full w-full min-w-0 object-cover" />
               ))}
             </span>
           ) : <span className="text-center">
