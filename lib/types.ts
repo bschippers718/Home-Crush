@@ -30,6 +30,7 @@ export type Place = {
   story: string
   location: string
   address?: string
+  outboundZillowUrl?: string
   zip?: string
   lat?: number
   lng?: number

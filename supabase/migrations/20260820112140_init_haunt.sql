@@ -15,6 +15,8 @@ create table public.places (
   story text not null check (char_length(story) between 30 and 1200),
   location text not null,
   address text,
+  outbound_zillow_url text,
+  zillow_zpid text,
   zip text check (zip is null or zip ~ '^[0-9]{5}$'),
   lat double precision check (lat between -90 and 90),
   lng double precision check (lng between -180 and 180),

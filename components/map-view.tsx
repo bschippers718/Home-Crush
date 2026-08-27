@@ -22,11 +22,11 @@ export function MapView({ places, initialPlaceId }: { places: Place[]; initialPl
   if (!selected) {
     return (
       <main className="grid min-h-[calc(100vh-8rem)] place-items-center px-4 text-center">
-        <div className="max-w-md rounded-3xl border border-dashed border-black/20 p-10">
-          <MapPin className="mx-auto size-8 text-[#a65030]" />
-          <h1 className="mt-4 font-serif text-4xl">No pins—yet.</h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#68695f]">Places with an approximate location will gather here. Be the first to put one on the map.</p>
-          <Button asChild className="mt-6 rounded-full"><Link href="/post">Post a find</Link></Button>
+        <div className="max-w-md border border-[#2a2a2c] p-10">
+          <MapPin className="mx-auto size-8 text-[#d6ff3c]" />
+          <h1 className="mt-4 font-serif text-4xl font-extrabold uppercase tracking-[-0.05em]">No pins.</h1>
+          <p className="mt-3 text-[10px] uppercase leading-relaxed text-[#8f8f94]">Geocoded community pins appear here.</p>
+          <Button asChild className="mt-6"><Link href="/post">Pin a house</Link></Button>
         </div>
       </main>
     )
@@ -34,44 +34,43 @@ export function MapView({ places, initialPlaceId }: { places: Place[]; initialPl
 
   return (
     <div className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-[380px_1fr]">
-      <aside className="order-2 max-h-[50vh] overflow-y-auto border-r border-black/10 bg-[#ebe7de] lg:order-1 lg:max-h-[calc(100vh-4rem)]">
-        <div className="sticky top-0 z-10 border-b border-black/10 bg-[#ebe7de]/95 p-5 backdrop-blur">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#a65030]">Across the field guide</p>
-          <h1 className="mt-1 font-serif text-4xl">Map of places</h1>
-          <p className="mt-2 text-sm text-[#696a61]">{mapped.length} approximate pins · editorial and community finds</p>
-          <p className="mt-1 text-[10px] text-[#85867d]">Community geocoding © OpenStreetMap contributors</p>
+      <aside className="order-2 max-h-[50vh] overflow-y-auto border-r border-[#2a2a2c] bg-[#0d0d0f] lg:order-1 lg:max-h-[calc(100vh-4rem)]">
+        <div className="sticky top-0 z-10 border-b border-[#2a2a2c] bg-[#070708]/95 p-5 backdrop-blur">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#d6ff3c]">Coordinate index</p>
+          <h1 className="mt-2 font-serif text-4xl font-extrabold uppercase tracking-[-0.055em]">Map / {mapped.length}</h1>
+          <p className="mt-2 text-[8px] uppercase tracking-[0.08em] text-[#6f6f74]">Approximate pins / geocoding © OpenStreetMap contributors</p>
         </div>
         <div className="divide-y divide-black/10">
           {mapped.map((place) => (
-            <button key={place.id} onClick={() => setSelected(place)} className={`flex w-full gap-3 p-4 text-left transition hover:bg-white/40 ${selected.id === place.id ? "bg-white/60" : ""}`}>
-              <Image src={place.coverUrl} alt="" width={120} height={100} className="h-20 w-24 shrink-0 rounded-lg object-cover" />
+            <button key={place.id} onClick={() => setSelected(place)} className={`flex w-full gap-3 border-b border-[#2a2a2c] p-3 text-left transition hover:bg-[#161618] ${selected.id === place.id ? "bg-[#d6ff3c] text-[#070708]" : ""}`}>
+              <Image src={place.coverUrl} alt="" width={120} height={100} className="h-16 w-20 shrink-0 object-cover grayscale" />
               <span>
-                <span className="line-clamp-2 font-serif text-lg leading-tight">{place.title}</span>
-                <span className="mt-2 flex items-center gap-1 text-xs text-[#77776d]"><MapPin className="size-3" />{place.location}</span>
+                <span className="line-clamp-2 font-serif text-sm font-bold uppercase leading-tight">{place.title}</span>
+                <span className="mt-2 flex items-center gap-1 text-[8px] uppercase opacity-60"><MapPin className="size-3" />{place.location}</span>
               </span>
             </button>
           ))}
         </div>
       </aside>
 
-      <section className="map-grid relative order-1 min-h-[60vh] overflow-hidden bg-[#d7ddce] lg:order-2">
+      <section className="map-grid relative order-1 min-h-[60vh] overflow-hidden bg-[#070708] lg:order-2">
         <div className="absolute inset-0 opacity-60" style={{ background: "radial-gradient(circle at 50% 50%, transparent, rgba(62,70,54,.18))" }} />
         {mapped.map((place) => (
           <button
             key={place.id}
             style={position(place)}
             onClick={() => setSelected(place)}
-            className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#f4f0e8] shadow-lg transition hover:z-20 hover:scale-125 ${selected.id === place.id ? "size-6 bg-[#a65030]" : "size-4 bg-[#31372c]"}`}
+            className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 border border-[#d6ff3c] transition hover:z-20 hover:scale-125 ${selected.id === place.id ? "size-6 bg-[#d6ff3c]" : "size-3 bg-[#070708]"}`}
             aria-label={`Show ${place.title}`}
           />
         ))}
 
-        <div className="absolute bottom-5 left-1/2 z-30 w-[min(92%,420px)] -translate-x-1/2 overflow-hidden rounded-2xl bg-[#f4f0e8] shadow-2xl">
+        <div className="absolute bottom-5 left-1/2 z-30 w-[min(92%,420px)] -translate-x-1/2 overflow-hidden border border-[#d6ff3c] bg-[#070708]">
           <Image src={selected.coverUrl} alt={selected.title} width={700} height={360} className="h-40 w-full object-cover" />
           <div className="p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a65030]">{selected.tags[0]} · {selected.location}</p>
-            <h2 className="mt-1 font-serif text-2xl leading-tight">{selected.title}</h2>
-            <Button asChild size="sm" className="mt-3 rounded-full"><Link href={`/place/${selected.id}`}><Navigation />Open place</Link></Button>
+            <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-[#d6ff3c]">{selected.tags[0]} / {selected.location}</p>
+            <h2 className="mt-2 font-serif text-2xl font-extrabold uppercase leading-[.9] tracking-[-0.05em]">{selected.title}</h2>
+            <Button asChild size="sm" className="mt-3"><Link href={`/place/${selected.id}`}><Navigation />Open pin</Link></Button>
           </div>
         </div>
       </section>

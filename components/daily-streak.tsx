@@ -17,12 +17,12 @@ function SignedInStreak() {
   }, [isSignedIn])
 
   if (!isLoaded) return null
-  if (!isSignedIn) return <p className="text-xs text-[#696a61]">Sign in to keep your daily streak.</p>
-  if (!streak) return <p className="text-xs text-[#696a61]">Opening today’s ritual…</p>
+  if (!isSignedIn) return <p className="text-[9px] uppercase tracking-[0.08em] text-[#6f6f74]">Sign in to record streak</p>
+  if (!streak) return <p className="text-[9px] uppercase tracking-[0.08em] text-[#6f6f74]">Opening set…</p>
 
   return (
-    <p className="inline-flex items-center gap-2 rounded-full bg-[#2c3029] px-4 py-2 text-xs font-semibold text-[#f4f0e8]">
-      <Flame className="size-4 fill-[#c8643b] text-[#c8643b]" />
+    <p className="inline-flex items-center gap-2 border border-[#d6ff3c] px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.08em] text-[#d6ff3c]">
+      <Flame className="size-4 fill-current" />
       {streak} day streak
     </p>
   )
@@ -30,7 +30,7 @@ function SignedInStreak() {
 
 export function DailyStreak({ authEnabled }: { authEnabled: boolean }) {
   if (!authEnabled) {
-    return <p className="text-xs text-[#696a61]">Demo ritual · Sign in to keep a streak.</p>
+    return <p className="text-[9px] uppercase tracking-[0.08em] text-[#6f6f74]">Local set / no streak</p>
   }
   return <SignedInStreak />
 }

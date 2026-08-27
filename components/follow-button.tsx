@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 function DemoFollowButton() {
   const [following, setFollowing] = useState(false)
   return (
-    <Button className="rounded-full" variant={following ? "outline" : "default"} onClick={() => setFollowing(!following)}>
+    <Button variant={following ? "outline" : "default"} onClick={() => setFollowing(!following)}>
       {following ? "Following" : "Follow"}
     </Button>
   )
@@ -40,7 +40,7 @@ function ClerkFollowButton({ profileId }: { profileId: string }) {
   }
 
   return (
-    <Button className="rounded-full" variant={following ? "outline" : "default"} onClick={toggle}>
+    <Button variant={following ? "outline" : "default"} onClick={toggle}>
       {following ? "Following" : "Follow"}
     </Button>
   )

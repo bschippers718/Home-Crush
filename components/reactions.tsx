@@ -32,14 +32,14 @@ function ReactionGrid({
           key={reaction.id}
           onClick={() => onSelect(reaction.id)}
           aria-pressed={selected === reaction.id}
-          className={`rounded-xl border px-3 py-3 text-left text-xs font-medium transition ${
+          className={`border px-3 py-3 text-left text-[9px] font-medium uppercase tracking-[0.06em] transition ${
             selected === reaction.id
-              ? "border-[#a65030] bg-[#ead9cd] text-[#7f3d26]"
-              : "border-black/10 bg-white/20 hover:bg-white/50"
+              ? "border-[#d6ff3c] bg-[#d6ff3c] text-[#070708]"
+              : "border-[#2a2a2c] bg-[#0d0d0f] text-[#a0a0a5] hover:border-[#5a5a5e]"
           }`}
         >
           <span className="block">{reaction.label}</span>
-          <span className="mt-1 block text-[10px] tabular-nums text-[#77776d]">{counts[reaction.id]}</span>
+          <span className="mt-1 block text-[8px] tabular-nums opacity-60">{counts[reaction.id]}</span>
         </button>
       ))}
     </div>
@@ -122,8 +122,8 @@ function CompactReactionButton({
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-medium transition ${
-        selected ? "bg-[#ead9cd] text-[#8a4229]" : "bg-[#e8e3d9] text-[#68685f] hover:bg-[#ded6ca]"
+      className={`inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-[8px] font-medium uppercase tracking-[0.06em] transition ${
+        selected ? "border-[#d6ff3c] bg-[#d6ff3c] text-[#070708]" : "border-[#2a2a2c] bg-[#0d0d0f] text-[#77777c] hover:text-[#d6ff3c]"
       }`}
     >
       <Flame className={`size-3.5 ${selected ? "fill-current" : ""}`} />

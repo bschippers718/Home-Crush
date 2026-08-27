@@ -1,22 +1,9 @@
-import { downloadZillowResearch, storeZillowResearch } from "@/lib/data/zillow-research"
+import { downloadZillowResearch, FEATURED_METROS, storeZillowResearch } from "@/lib/data/zillow-research"
 import { places } from "@/lib/seed"
 
 export const maxDuration = 300
 
 const SEED_ZIPS = [...new Set(places.flatMap((place) => (place.zip ? [place.zip] : [])))]
-const FEATURED_METROS = [
-  "New York, NY",
-  "Los Angeles, CA",
-  "Chicago, IL",
-  "Dallas, TX",
-  "Houston, TX",
-  "Washington, DC",
-  "Miami, FL",
-  "Philadelphia, PA",
-  "Atlanta, GA",
-  "Phoenix, AZ",
-]
-
 export async function GET(request: Request) {
   if (!process.env.CRON_SECRET || request.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
     return Response.json({ error: "Unauthorized" }, { status: 401 })

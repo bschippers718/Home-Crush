@@ -2,17 +2,19 @@
 
 **Houses that stay with you.**
 
-Haunt is a taste-magazine social network for strange, beautiful, and unforgettable homes. A Place is a person’s photographs, short story, tags, and optional address—not a scraped real estate listing.
+Haunt is a Zillow Research market tape with a social layer for houses people cannot forget. Official aggregate ZIP/metro data is the entry point; a Place adds an outbound Zillow URL, a person’s own photographs, and a short note. Haunt never scrapes listing HTML or imports listing photos.
 
 ## What ships
 
-- Editorial masonry Explore feed with search, eight filters, and 40 individually written seed Places
+- Zillow Research ZIP table and featured-metro tape with direct feed filtering
+- Raw stacked Place feed with Zillow metrics in every item’s data strip
+- Black/lime visual system using Syne and IBM Plex Mono
 - **Daily Haunt:** seven deterministic picks per America/New_York calendar day, including community Places, with signed-in streaks
 - Place stories, galleries, reactions, designed Open Graph share cards, and approximate map pins
 - Four reactions: “I’d live here,” “This haunts me,” “I’d film here,” and “Too much”
 - **Covens** for gathering saved Places, plus profiles and follows
-- Signed-in Post a Find flow with Supabase Storage uploads
-- Official Zillow Research ZIP market snapshots with clear attribution
+- Signed-in Pin a House flow led by a required Zillow URL, with Supabase Storage uploads
+- Official Zillow Research ZIP/metro snapshots and refresh vintage in the global header
 - Optional RentCast address-level listing overlay
 - Full seed fallback when Clerk or Supabase is absent
 
@@ -87,13 +89,13 @@ Every market panel says **“Data provided by Zillow Research”**, links to [Zi
 
 - RentCast is optional and performs one cached address lookup when `RENTCAST_API_KEY` exists.
 - Bridge is an inert provider stub. Listing-level Zillow/MLS access requires partner approval; apply through [Bridge Interactive](https://www.bridgeinteractive.com/).
-- “View address search on Zillow” is only an outbound URL built from the contributor-provided address. Haunt never fetches that page.
+- “Open on Zillow” uses either the contributor-submitted Zillow URL or a constructed outbound address-search URL. Haunt never fetches that page.
 
 Haunt does not scrape Zillow, Redfin, Realtor.com, or any listing portal. It uses no RapidAPI Zillow wrapper, Zillapi, or RealtyAPI. It does not call aggregate Research metrics listing inventory, and it does not claim IDX/MLS display rights.
 
 ## Data and media
 
-The bundled 40 Places are individually written fictional editorial examples marked `source = 'seed'`, with distinct towns, stories, and placeholder Unsplash image URLs. They do not imply sale status, ownership, representation, or availability. Community Places are user-generated; contributors must own or have permission to share their media, and exact addresses are optional.
+The bundled 40 Places are individually written editorial pins marked `source = 'seed'`, with distinct towns, stories, real ZIPs, constructed outbound Zillow address-search URLs, and placeholder Unsplash image URLs. They are clearly labeled editorial pins and do not imply Zillow listing status, ownership, representation, or availability. Community Places are user-generated; contributors submit a Zillow URL but must own or have permission to share every uploaded image.
 
 Community town/address text is geocoded once at publish time with Nominatim so the find can appear approximately on the map. Geocoding data is © OpenStreetMap contributors.
 

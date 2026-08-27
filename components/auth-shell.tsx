@@ -16,7 +16,7 @@ export function AuthShell({
     <ClerkProvider
       appearance={{
         theme: shadcn,
-        variables: { colorPrimary: "#c8643b", borderRadius: "0.5rem" },
+        variables: { colorPrimary: "#d6ff3c", colorBackground: "#0d0d0f", colorForeground: "#f2f2f0", borderRadius: "0" },
       }}
     >
       {children}

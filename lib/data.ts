@@ -9,6 +9,7 @@ type PlaceRow = {
   story: string
   location: string | null
   address: string | null
+  outbound_zillow_url: string | null
   zip: string | null
   lat: number | null
   lng: number | null
@@ -58,6 +59,7 @@ function rowToPlace(row: PlaceRow): Place {
     story: row.story,
     location: row.location || "Somewhere remarkable",
     address: row.address ?? undefined,
+    outboundZillowUrl: row.outbound_zillow_url ?? undefined,
     zip: row.zip ?? undefined,
     lat: row.lat ?? undefined,
     lng: row.lng ?? undefined,

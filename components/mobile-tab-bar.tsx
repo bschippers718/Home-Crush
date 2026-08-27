@@ -18,7 +18,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-black/10 bg-[#f4f0e8]/95 px-2 pb-[max(.45rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-[#2a2a2c] bg-[#070708]/95 px-2 pb-[max(.45rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl md:hidden"
     >
       <div className="mx-auto grid max-w-md grid-cols-4">
         {tabs.map((tab) => {
@@ -30,8 +30,8 @@ export function MobileTabBar() {
               href={tab.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium transition",
-                active ? "bg-[#e4ddd1] text-[#9b492d]" : "text-[#66675e] active:bg-[#e9e3d8]",
+                "flex min-h-12 flex-col items-center justify-center gap-0.5 text-[9px] font-medium uppercase tracking-[0.06em] transition",
+                active ? "bg-[#d6ff3c] text-[#070708]" : "text-[#77777c] active:bg-[#161618]",
               )}
             >
               <Icon className={cn("size-5", active && tab.href === "/daily" && "fill-current")} />

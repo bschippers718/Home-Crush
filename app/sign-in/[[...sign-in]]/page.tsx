@@ -7,9 +7,9 @@ export default function SignInPage() {
     return (
       <main className="grid min-h-[70vh] place-items-center px-4 text-center">
         <div>
-          <h1 className="font-serif text-5xl">Haunt is in demo mode.</h1>
-          <p className="mt-3 text-[#67685f]">Add Clerk keys to enable accounts and publishing.</p>
-          <Button asChild className="mt-6 rounded-full"><Link href="/">Keep exploring</Link></Button>
+          <h1 className="font-serif text-5xl font-extrabold uppercase tracking-[-0.06em]">Local data mode.</h1>
+          <p className="mt-3 text-[10px] uppercase tracking-[0.08em] text-[#8f8f94]">Add Clerk keys to enable accounts and publishing.</p>
+          <Button asChild className="mt-6"><Link href="/">Market feed</Link></Button>
         </div>
       </main>
     )

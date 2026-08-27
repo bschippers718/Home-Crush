@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import { PostForm } from "@/components/post-form"
 
 export const metadata: Metadata = {
-  title: "Post a find",
-  description: "Share a unique home and the story that made you stop.",
+  title: "Pin a house",
+  description: "Pin a Zillow URL with your own photos and the reason it stuck.",
 }
 
 export default function PostPage() {
@@ -12,22 +12,21 @@ export default function PostPage() {
     Boolean(process.env.CLERK_SECRET_KEY)
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
-      <div className="grid gap-12 lg:grid-cols-[.65fr_1.35fr]">
-        <header>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#a65030]">Add to the field guide</p>
-          <h1 className="mt-4 font-serif text-6xl leading-[0.92] tracking-[-0.04em]">Post a find.</h1>
-          <p className="mt-6 max-w-sm leading-relaxed text-[#606158]">
-            Share your own photographs and a short, original story. It does not need to be for sale. It only needs to be worth noticing.
+    <main className="mx-auto max-w-[1200px] border-x border-[#2a2a2c]">
+      <header className="grid border-b border-[#2a2a2c] lg:grid-cols-[.75fr_1.25fr]">
+        <div className="border-b border-[#2a2a2c] p-5 lg:border-b-0 lg:border-r lg:p-8">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#d6ff3c]">New outbound pin</p>
+          <h1 className="mt-4 font-serif text-6xl font-extrabold uppercase leading-[.8] tracking-[-0.07em] sm:text-8xl">Pin a<br />house.</h1>
+        </div>
+        <div className="flex items-end p-5 lg:p-8">
+          <p className="max-w-xl text-[10px] uppercase leading-loose tracking-[0.08em] text-[#8f8f94]">
+            Start with a Zillow URL. Add photographs you own. Say why the house stuck. Haunt stores the outbound link and never fetches listing HTML or listing photos.
           </p>
-          <div className="mt-8 border-l-2 border-[#a65030] pl-4 text-sm leading-relaxed text-[#6f7067]">
-            Please share only photos you made or have permission to use. Exact addresses are always optional.
-          </div>
-        </header>
-        <section className="rounded-[1.5rem] border border-black/10 bg-[#ebe7de] p-5 sm:p-8">
-          <PostForm authEnabled={authEnabled} />
-        </section>
-      </div>
+        </div>
+      </header>
+      <section className="p-4 sm:p-8">
+        <PostForm authEnabled={authEnabled} />
+      </section>
     </main>
   )
 }

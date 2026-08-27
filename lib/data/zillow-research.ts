@@ -22,6 +22,12 @@ type MetricKey =
   | "daysToPending"
 
 type Geography = "Zip" | "Metro"
+type CommittedZillowData = {
+  generatedAt: string
+  source: string
+  snapshots: Record<string, ZillowResearchSnapshot>
+  metros?: Record<string, ZillowResearchSnapshot>
+}
 
 const METRICS: Array<{ key: MetricKey; directory: string; slug: string }> = [
   { key: "typicalValue", directory: "zhvi", slug: "zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month" },
@@ -33,6 +39,35 @@ const METRICS: Array<{ key: MetricKey; directory: string; slug: string }> = [
 
 export const ZILLOW_RESEARCH_SOURCE = "https://www.zillow.com/research/data/"
 export const ZILLOW_RESEARCH_ATTRIBUTION = "Data provided by Zillow Research"
+export const FEATURED_METROS = [
+  "New York, NY",
+  "Los Angeles, CA",
+  "Chicago, IL",
+  "Dallas, TX",
+  "Houston, TX",
+  "Washington, DC",
+  "Miami, FL",
+  "Philadelphia, PA",
+  "Atlanta, GA",
+  "Phoenix, AZ",
+]
+
+const committed = committedData as CommittedZillowData
+
+export function getCommittedMarkets() {
+  return [
+    ...Object.values(committed.snapshots),
+    ...Object.values(committed.metros ?? {}),
+  ]
+}
+
+export function getZillowResearchMeta() {
+  const markets = getCommittedMarkets()
+  return {
+    generatedAt: committed.generatedAt,
+    asOf: markets.map((market) => market.asOf).sort().at(-1) ?? "—",
+  }
+}
 
 function csvUrl(metric: (typeof METRICS)[number], geography: Geography) {
   return `https://files.zillowstatic.com/research/public_csvs/${metric.directory}/${geography}_${metric.slug}.csv`
@@ -220,6 +255,6 @@ export async function getZillowResearchByZip(zip?: string): Promise<ZillowResear
   }
 
   return (
-    (committedData.snapshots as Record<string, ZillowResearchSnapshot>)[normalized] ?? null
+    committed.snapshots[normalized] ?? null
   )
 }

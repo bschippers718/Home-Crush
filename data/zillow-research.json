@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-27T11:43:38.771Z",
+  "generatedAt": "2026-08-27T18:28:23.930Z",
   "source": "https://www.zillow.com/research/data/",
   "snapshots": {
     "12534": {
@@ -8,8 +8,8 @@
       "regionName": "12534",
       "state": "NY",
       "asOf": "2026-07-31",
-      "medianListPrice": 716150,
       "newListings": 20,
+      "medianListPrice": 716150,
       "forSaleInventory": 76,
       "typicalValue": 450121.3402766416
     },
@@ -20,8 +20,8 @@
       "state": "NY",
       "asOf": "2026-07-31",
       "daysToPending": 33,
-      "medianListPrice": 469667,
       "newListings": 56,
+      "medianListPrice": 469667,
       "forSaleInventory": 149,
       "typicalValue": 420389.46940224763
     },
@@ -31,8 +31,8 @@
       "regionName": "18229",
       "state": "PA",
       "asOf": "2026-07-31",
-      "medianListPrice": 295133,
       "newListings": 20,
+      "medianListPrice": 295133,
       "forSaleInventory": 58,
       "typicalValue": 287333.06839549
     },
@@ -50,8 +50,8 @@
       "regionName": "29902",
       "state": "SC",
       "asOf": "2026-07-31",
-      "medianListPrice": 507417,
       "newListings": 33,
+      "medianListPrice": 507417,
       "forSaleInventory": 165,
       "typicalValue": 424563.4786178153
     },
@@ -62,8 +62,8 @@
       "state": "AL",
       "asOf": "2026-07-31",
       "daysToPending": 73,
-      "medianListPrice": 628483,
       "newListings": 82,
+      "medianListPrice": 628483,
       "forSaleInventory": 367,
       "typicalValue": 473029.102064589
     },
@@ -73,8 +73,8 @@
       "regionName": "39120",
       "state": "MS",
       "asOf": "2026-07-31",
-      "medianListPrice": 262167,
       "newListings": 23,
+      "medianListPrice": 262167,
       "forSaleInventory": 173,
       "typicalValue": 122127.03737495856
     },
@@ -84,8 +84,8 @@
       "regionName": "39180",
       "state": "MS",
       "asOf": "2026-07-31",
-      "medianListPrice": 225967,
       "newListings": 17,
+      "medianListPrice": 225967,
       "forSaleInventory": 93,
       "typicalValue": 144762.96843509353
     },
@@ -113,8 +113,8 @@
       "regionName": "49453",
       "state": "MI",
       "asOf": "2026-07-31",
-      "medianListPrice": 763817,
       "newListings": 9,
+      "medianListPrice": 763817,
       "forSaleInventory": 31,
       "typicalValue": 636311.4385629748
     },
@@ -125,8 +125,8 @@
       "state": "MI",
       "asOf": "2026-07-31",
       "daysToPending": 35,
-      "medianListPrice": 624217,
       "newListings": 64,
+      "medianListPrice": 624217,
       "forSaleInventory": 180,
       "typicalValue": 492687.11490573426
     },
@@ -136,8 +136,8 @@
       "regionName": "52101",
       "state": "IA",
       "asOf": "2026-07-31",
-      "medianListPrice": 331350,
       "newListings": 16,
+      "medianListPrice": 331350,
       "forSaleInventory": 34,
       "typicalValue": 336632.8189289734
     },
@@ -156,8 +156,8 @@
       "regionName": "57732",
       "state": "SD",
       "asOf": "2026-07-31",
-      "medianListPrice": 428452,
       "newListings": 6,
+      "medianListPrice": 428452,
       "forSaleInventory": 22,
       "typicalValue": 389299.8145690942
     },
@@ -168,8 +168,8 @@
       "state": "IL",
       "asOf": "2026-07-31",
       "daysToPending": 62,
-      "medianListPrice": 317917,
       "newListings": 26,
+      "medianListPrice": 317917,
       "forSaleInventory": 121,
       "typicalValue": 310604.3374782582
     },
@@ -179,8 +179,8 @@
       "regionName": "72632",
       "state": "AR",
       "asOf": "2026-07-31",
-      "medianListPrice": 458250,
       "newListings": 16,
+      "medianListPrice": 458250,
       "forSaleInventory": 99,
       "typicalValue": 322217.3198346848
     },
@@ -190,8 +190,8 @@
       "regionName": "78644",
       "state": "TX",
       "asOf": "2026-07-31",
-      "medianListPrice": 321499,
       "newListings": 23,
+      "medianListPrice": 321499,
       "forSaleInventory": 154,
       "typicalValue": 282666.58089671476
     },
@@ -201,8 +201,8 @@
       "regionName": "79843",
       "state": "TX",
       "asOf": "2026-07-31",
-      "medianListPrice": 478167,
       "newListings": 4,
+      "medianListPrice": 478167,
       "forSaleInventory": 44,
       "typicalValue": 306159.79228353204
     },
@@ -221,8 +221,8 @@
       "regionName": "81201",
       "state": "CO",
       "asOf": "2026-07-31",
-      "medianListPrice": 790500,
       "newListings": 26,
+      "medianListPrice": 790500,
       "forSaleInventory": 138,
       "typicalValue": 717024.4832284679
     },
@@ -243,8 +243,8 @@
       "state": "WY",
       "asOf": "2026-07-31",
       "daysToPending": 69,
-      "medianListPrice": 699667,
       "newListings": 38,
+      "medianListPrice": 699667,
       "forSaleInventory": 153,
       "typicalValue": 472314.5567501095
     },
@@ -254,8 +254,8 @@
       "regionName": "83340",
       "state": "ID",
       "asOf": "2026-07-31",
-      "medianListPrice": 1893333,
       "newListings": 26,
+      "medianListPrice": 1893333,
       "forSaleInventory": 65,
       "typicalValue": 1563792.7621995446
     },
@@ -265,8 +265,8 @@
       "regionName": "85603",
       "state": "AZ",
       "asOf": "2026-07-31",
-      "medianListPrice": 336000,
       "newListings": 14,
+      "medianListPrice": 336000,
       "forSaleInventory": 81,
       "typicalValue": 232134.37487043164
     },
@@ -276,8 +276,8 @@
       "regionName": "87571",
       "state": "NM",
       "asOf": "2026-07-31",
-      "medianListPrice": 580333,
       "newListings": 22,
+      "medianListPrice": 580333,
       "forSaleInventory": 134,
       "typicalValue": 432947.7466429695
     },
@@ -287,8 +287,8 @@
       "regionName": "87901",
       "state": "NM",
       "asOf": "2026-07-31",
-      "medianListPrice": 256417,
       "newListings": 8,
+      "medianListPrice": 256417,
       "forSaleInventory": 44,
       "typicalValue": 168625.1732334013
     },
@@ -298,8 +298,8 @@
       "regionName": "92252",
       "state": "CA",
       "asOf": "2026-07-31",
-      "medianListPrice": 480667,
       "newListings": 21,
+      "medianListPrice": 480667,
       "forSaleInventory": 169,
       "typicalValue": 350554.4285401054
     },
@@ -310,8 +310,8 @@
       "state": "CA",
       "asOf": "2026-07-31",
       "daysToPending": 94,
-      "medianListPrice": 733483,
       "newListings": 84,
+      "medianListPrice": 733483,
       "forSaleInventory": 501,
       "typicalValue": 634203.2886602439
     },
@@ -330,8 +330,8 @@
       "regionName": "97031",
       "state": "OR",
       "asOf": "2026-07-31",
-      "medianListPrice": 784333,
       "newListings": 20,
+      "medianListPrice": 784333,
       "forSaleInventory": 55,
       "typicalValue": 720579.5079768021
     },
@@ -342,8 +342,8 @@
       "state": "OR",
       "asOf": "2026-07-31",
       "daysToPending": 71,
-      "medianListPrice": 553267,
       "newListings": 27,
+      "medianListPrice": 553267,
       "forSaleInventory": 89,
       "typicalValue": 486410.1895721918
     },
@@ -353,8 +353,8 @@
       "regionName": "98250",
       "state": "WA",
       "asOf": "2026-07-31",
-      "medianListPrice": 1199333,
       "newListings": 22,
+      "medianListPrice": 1199333,
       "forSaleInventory": 102,
       "typicalValue": 883733.2325849243
     },
@@ -365,8 +365,8 @@
       "state": "WA",
       "asOf": "2026-07-31",
       "daysToPending": 38,
-      "medianListPrice": 769000,
       "newListings": 28,
+      "medianListPrice": 769000,
       "forSaleInventory": 80,
       "typicalValue": 643169.2277472591
     },
@@ -376,8 +376,8 @@
       "regionName": "99603",
       "state": "AK",
       "asOf": "2026-07-31",
-      "medianListPrice": 548250,
       "newListings": 23,
+      "medianListPrice": 548250,
       "forSaleInventory": 90,
       "typicalValue": 418154.46870002133
     },
@@ -388,8 +388,8 @@
       "state": "RI",
       "asOf": "2026-07-31",
       "daysToPending": 21,
-      "medianListPrice": 644783,
       "newListings": 27,
+      "medianListPrice": 644783,
       "forSaleInventory": 55,
       "typicalValue": 614972.3310602485
     },
@@ -400,8 +400,8 @@
       "state": "VT",
       "asOf": "2026-07-31",
       "daysToPending": 78,
-      "medianListPrice": 1160817,
       "newListings": 26,
+      "medianListPrice": 1160817,
       "forSaleInventory": 97,
       "typicalValue": 1055268.810108709
     },
@@ -411,8 +411,8 @@
       "regionName": "01060",
       "state": "MA",
       "asOf": "2026-07-31",
-      "medianListPrice": 671633,
       "newListings": 19,
+      "medianListPrice": 671633,
       "forSaleInventory": 48,
       "typicalValue": 510603.6055340371
     },
@@ -422,8 +422,8 @@
       "regionName": "04843",
       "state": "ME",
       "asOf": "2026-07-31",
-      "medianListPrice": 1058333,
       "newListings": 12,
+      "medianListPrice": 1058333,
       "forSaleInventory": 35,
       "typicalValue": 700062.1488920277
     },
@@ -435,6 +435,118 @@
       "asOf": "2026-07-31",
       "forSaleInventory": 16,
       "typicalValue": 511777.4432429783
+    }
+  },
+  "metros": {
+    "394347": {
+      "geography": "metro",
+      "regionId": "394347",
+      "regionName": "Atlanta, GA",
+      "asOf": "2026-07-31",
+      "newListings": 8317,
+      "daysToPending": 67,
+      "typicalValue": 381871.998886947,
+      "forSaleInventory": 33913,
+      "medianListPrice": 409633
+    },
+    "394463": {
+      "geography": "metro",
+      "regionId": "394463",
+      "regionName": "Chicago, IL",
+      "asOf": "2026-07-31",
+      "newListings": 10664,
+      "daysToPending": 27,
+      "typicalValue": 360261.57097317715,
+      "forSaleInventory": 24116,
+      "medianListPrice": 376333
+    },
+    "394514": {
+      "geography": "metro",
+      "regionId": "394514",
+      "regionName": "Dallas, TX",
+      "asOf": "2026-07-31",
+      "newListings": 9978,
+      "daysToPending": 58,
+      "typicalValue": 364792.5815620674,
+      "forSaleInventory": 36826,
+      "medianListPrice": 428333
+    },
+    "394692": {
+      "geography": "metro",
+      "regionId": "394692",
+      "regionName": "Houston, TX",
+      "asOf": "2026-07-31",
+      "newListings": 8962,
+      "daysToPending": 72,
+      "typicalValue": 307771.99961337616,
+      "forSaleInventory": 38487,
+      "medianListPrice": 352300
+    },
+    "394856": {
+      "geography": "metro",
+      "regionId": "394856",
+      "regionName": "Miami, FL",
+      "asOf": "2026-07-31",
+      "newListings": 8589,
+      "daysToPending": 98,
+      "typicalValue": 477769.24857206363,
+      "forSaleInventory": 49555,
+      "medianListPrice": 471333
+    },
+    "394913": {
+      "geography": "metro",
+      "regionId": "394913",
+      "regionName": "New York, NY",
+      "asOf": "2026-07-31",
+      "newListings": 14841,
+      "daysToPending": 52,
+      "typicalValue": 737078.2399727447,
+      "forSaleInventory": 49835,
+      "medianListPrice": 749330
+    },
+    "394974": {
+      "geography": "metro",
+      "regionId": "394974",
+      "regionName": "Philadelphia, PA",
+      "asOf": "2026-07-31",
+      "newListings": 6940,
+      "daysToPending": 30,
+      "typicalValue": 392329.4376138102,
+      "forSaleInventory": 16933,
+      "medianListPrice": 376000
+    },
+    "394976": {
+      "geography": "metro",
+      "regionId": "394976",
+      "regionName": "Phoenix, AZ",
+      "asOf": "2026-07-31",
+      "newListings": 6103,
+      "daysToPending": 61,
+      "typicalValue": 445923.82185140887,
+      "forSaleInventory": 24725,
+      "medianListPrice": 484333
+    },
+    "395209": {
+      "geography": "metro",
+      "regionId": "395209",
+      "regionName": "Washington, DC",
+      "asOf": "2026-07-31",
+      "newListings": 7522,
+      "daysToPending": 31,
+      "typicalValue": 579811.5144960666,
+      "forSaleInventory": 19329,
+      "medianListPrice": 564967
+    },
+    "753899": {
+      "geography": "metro",
+      "regionId": "753899",
+      "regionName": "Los Angeles, CA",
+      "asOf": "2026-07-31",
+      "newListings": 7891,
+      "daysToPending": 46,
+      "typicalValue": 964933.5393668776,
+      "forSaleInventory": 25970,
+      "medianListPrice": 999666
     }
   }
 }

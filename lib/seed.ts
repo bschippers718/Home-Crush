@@ -29,6 +29,8 @@ const photoIds = [
 
 const image = (id: string, width = 1200, height = 900) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&h=${height}&q=82`
+const zillowSearch = (address: string) =>
+  `https://www.zillow.com/homes/${encodeURIComponent(address)}_rb/`
 
 export const profiles: Profile[] = [
   {
@@ -155,6 +157,7 @@ export const places: Place[] = editorialPlaces.map((editorial, index) => {
   const author = profiles[index % profiles.length]
   const imageIndex = index % photoIds.length
   const id = `place-${String(index + 1).padStart(2, "0")}`
+  const address = `${140 + index} Field Note Road, ${editorial.location} ${editorial.zip}`
 
   return {
     id,
@@ -163,7 +166,8 @@ export const places: Place[] = editorialPlaces.map((editorial, index) => {
     title: editorial.title,
     story: editorial.story,
     location: editorial.location,
-    address: index % 3 === 0 ? `${140 + index} Field Note Road, ${editorial.location} ${editorial.zip}` : undefined,
+    address,
+    outboundZillowUrl: zillowSearch(address),
     zip: editorial.zip,
     lat: editorial.lat,
     lng: editorial.lng,

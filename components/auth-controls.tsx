@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 
 export function AuthControls({ enabled }: { enabled: boolean }) {
   if (!enabled) {
-    return <span className="hidden text-[10px] font-medium uppercase tracking-[0.12em] text-[#85857b] sm:inline">Browsing locally</span>
+    return <span className="hidden text-[8px] font-medium uppercase tracking-[0.12em] text-[#5f5f63] sm:inline">Local data</span>
   }
 
   return (
@@ -15,7 +15,7 @@ export function AuthControls({ enabled }: { enabled: boolean }) {
           <Button variant="ghost" size="sm">Sign in</Button>
         </SignInButton>
         <SignUpButton mode="modal">
-          <Button size="sm" className="rounded-full">Join</Button>
+          <Button size="sm">Join</Button>
         </SignUpButton>
       </Show>
       <Show when="signed-in">

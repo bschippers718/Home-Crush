@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { ImagePlus, Loader2, MapPin, Upload } from "lucide-react"
+import { ExternalLink, ImagePlus, Loader2, MapPin, Upload } from "lucide-react"
 import { useAuth, useClerk } from "@clerk/nextjs"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -40,8 +40,24 @@ function FindFields({
       className="space-y-7"
     >
       <div>
-        <Label htmlFor="photos" className="mb-2 text-xs uppercase tracking-[0.13em]">Photos</Label>
-        <label htmlFor="photos" className="grid min-h-56 cursor-pointer place-items-center overflow-hidden rounded-2xl border border-dashed border-black/25 bg-white/25 transition hover:bg-white/50">
+        <Label htmlFor="zillowUrl" className="text-[9px] uppercase tracking-[0.12em] text-[#d6ff3c]">Zillow listing URL / required</Label>
+        <div className="relative mt-2">
+          <ExternalLink className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#6f6f74]" />
+          <Input
+            id="zillowUrl"
+            name="zillowUrl"
+            type="url"
+            required
+            pattern="https://(www\.)?zillow\.com/.*"
+            placeholder="https://www.zillow.com/homedetails/..."
+            className="h-12 border-[#2a2a2c] bg-[#0d0d0f] pl-10 text-xs"
+          />
+        </div>
+        <p className="mt-2 text-[9px] uppercase leading-relaxed tracking-[0.08em] text-[#6f6f74]">Haunt stores this outbound link. It never fetches or scrapes the Zillow page.</p>
+      </div>
+      <div>
+        <Label htmlFor="photos" className="mb-2 text-[9px] uppercase tracking-[0.12em] text-[#d6ff3c]">Your photos / required</Label>
+        <label htmlFor="photos" className="grid min-h-56 cursor-pointer place-items-center overflow-hidden border border-dashed border-[#3a3a3d] bg-[#0d0d0f] transition hover:border-[#d6ff3c]">
           {previews.length ? (
             <span className="grid h-56 w-full grid-cols-3 gap-1">
               {previews.slice(0, 5).map((preview, index) => (
@@ -51,9 +67,9 @@ function FindFields({
               ))}
             </span>
           ) : <span className="text-center">
-            <ImagePlus className="mx-auto mb-3 size-7 text-[#a65030]" />
-            <span className="block font-medium">Drop in up to five photos</span>
-            <span className="mt-1 block text-xs text-[#77776d]">JPG, PNG, or WebP · 10 MB each</span>
+            <ImagePlus className="mx-auto mb-3 size-7 text-[#d6ff3c]" />
+            <span className="block text-xs font-medium uppercase">Add up to five original photos</span>
+            <span className="mt-1 block text-[9px] uppercase tracking-[0.08em] text-[#6f6f74]">JPG / PNG / WebP / 10 MB max</span>
           </span>}
         </label>
         <Input
@@ -73,18 +89,18 @@ function FindFields({
 
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <Label htmlFor="title">Give this place a name</Label>
-          <Input id="title" name="title" autoComplete="off" required maxLength={100} placeholder="The house under the old oak" className="mt-2 h-12 bg-white/35 text-base" />
+          <Label htmlFor="title" className="text-[9px] uppercase tracking-[0.1em]">Pin title</Label>
+          <Input id="title" name="title" autoComplete="off" required maxLength={100} placeholder="THE HOUSE UNDER THE OLD OAK" className="mt-2 h-12 border-[#2a2a2c] bg-[#0d0d0f] text-xs" />
         </div>
         <div className="sm:col-span-2">
-          <Label htmlFor="story">Tell the short story</Label>
-          <Textarea id="story" name="story" required minLength={30} maxLength={1200} placeholder="What stopped you? What detail stayed with you?" className="mt-2 min-h-40 bg-white/35 text-base" />
+          <Label htmlFor="story" className="text-[9px] uppercase tracking-[0.1em]">Why it haunts you</Label>
+          <Textarea id="story" name="story" required minLength={30} maxLength={1200} placeholder="WHAT STUCK. KEEP IT SHORT." className="mt-2 min-h-36 border-[#2a2a2c] bg-[#0d0d0f] text-xs" />
         </div>
         <div className="sm:col-span-2">
-          <Label>What kind of find is it?</Label>
+          <Label className="text-[9px] uppercase tracking-[0.1em]">Signal tags</Label>
           <div className="mt-3 flex flex-wrap gap-2">
             {PLACE_TAGS.map((tag) => (
-              <label htmlFor={`tag-${tag.replaceAll(/[^a-zA-Z0-9]/g, "-")}`} key={tag} className={`cursor-pointer rounded-full border px-3.5 py-2 text-xs font-medium transition ${tags.includes(tag) ? "border-[#272b24] bg-[#272b24] text-white" : "border-black/15"}`}>
+              <label htmlFor={`tag-${tag.replaceAll(/[^a-zA-Z0-9]/g, "-")}`} key={tag} className={`cursor-pointer border px-3 py-2 text-[9px] font-medium uppercase tracking-[0.08em] transition ${tags.includes(tag) ? "border-[#d6ff3c] bg-[#d6ff3c] text-[#070708]" : "border-[#2a2a2c] text-[#8f8f94]"}`}>
                 <input
                   id={`tag-${tag.replaceAll(/[^a-zA-Z0-9]/g, "-")}`}
                   type="checkbox"
@@ -100,25 +116,25 @@ function FindFields({
               </label>
             ))}
           </div>
-          {tagError && <p className="mt-2 text-xs font-medium text-[#a65030]">Choose at least one tag.</p>}
+          {tagError && <p className="mt-2 text-[9px] font-medium uppercase text-[#d6ff3c]">Choose at least one tag.</p>}
         </div>
         <div className="sm:col-span-2">
-          <Label htmlFor="location">Town or city</Label>
-          <Input id="location" name="location" autoComplete="address-level2" required placeholder="Blue Hill, Maine" className="mt-2 h-12 bg-white/35" />
-          <p className="mt-2 text-xs text-[#77776d]">Used to place your find approximately on the map.</p>
+          <Label htmlFor="location" className="text-[9px] uppercase tracking-[0.1em]">Town / city</Label>
+          <Input id="location" name="location" autoComplete="address-level2" required placeholder="BLUE HILL, MAINE" className="mt-2 h-12 border-[#2a2a2c] bg-[#0d0d0f] text-xs" />
+          <p className="mt-2 text-[9px] uppercase tracking-[0.08em] text-[#6f6f74]">Used for approximate map placement.</p>
         </div>
         <div className="sm:col-span-2">
-          <Label htmlFor="address">Address <span className="font-normal text-[#77776d]">(optional)</span></Label>
+          <Label htmlFor="address" className="text-[9px] uppercase tracking-[0.1em]">Address / optional if URL contains it</Label>
           <div className="relative mt-2">
-            <MapPin className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#77776d]" />
-            <Input id="address" name="address" autoComplete="street-address" placeholder="Street, city, state, ZIP" className="h-12 bg-white/35 pl-10" />
+            <MapPin className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#6f6f74]" />
+            <Input id="address" name="address" autoComplete="street-address" placeholder="STREET / CITY / STATE / ZIP" className="h-12 border-[#2a2a2c] bg-[#0d0d0f] pl-10 text-xs" />
           </div>
-          <p className="mt-2 text-xs text-[#77776d]">Only share an address you have permission to publish. You can leave this blank.</p>
+          <p className="mt-2 text-[9px] uppercase tracking-[0.08em] text-[#6f6f74]">Only publish an address you have permission to share.</p>
         </div>
       </div>
 
-      {message && <p className="rounded-xl bg-[#e2dfd3] p-4 text-sm">{message}</p>}
-      <Button type="submit" size="lg" disabled={busy} className="w-full rounded-full sm:w-auto">
+      {message && <p className="border border-[#2a2a2c] bg-[#0d0d0f] p-4 text-[10px] uppercase tracking-[0.08em]">{message}</p>}
+      <Button type="submit" size="lg" disabled={busy} className="w-full bg-[#d6ff3c] text-[10px] font-semibold uppercase tracking-[0.1em] text-[#070708] hover:bg-[#e3ff75] sm:w-auto">
         {busy ? <Loader2 className="animate-spin" /> : <Upload />}
         Publish this find
       </Button>

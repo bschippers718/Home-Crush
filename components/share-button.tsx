@@ -19,7 +19,7 @@ export function ShareButton({ title }: { title: string }) {
   }
 
   return (
-    <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={share}>
+    <Button type="button" variant="outline" size="sm" onClick={share}>
       {copied ? <Check /> : <Share2 />}
       {copied ? "Copied" : "Share"}
     </Button>
