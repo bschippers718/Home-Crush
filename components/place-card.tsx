@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
+import { CompactHauntReaction } from "@/components/reactions"
 import { SaveButton } from "@/components/save-button"
 import { getAuthor } from "@/lib/seed"
 import type { Place } from "@/lib/types"
@@ -42,9 +43,12 @@ export function PlaceCard({ place, authEnabled }: { place: Place; authEnabled: b
           </h2>
         </Link>
         <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#6c6c61]">{place.story}</p>
-        <Link href={`/profile/${author.username}`} className="mt-2.5 inline-flex text-xs font-medium text-[#57584f] hover:text-foreground">
-          {author.displayName} · {place.location}
-        </Link>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <Link href={`/profile/${author.username}`} className="text-xs font-medium text-[#57584f] hover:text-foreground">
+            {author.displayName} · {place.location}
+          </Link>
+          <CompactHauntReaction placeId={place.id} authEnabled={authEnabled} />
+        </div>
       </div>
     </article>
   )

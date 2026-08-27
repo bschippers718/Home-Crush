@@ -1,6 +1,7 @@
 "use client"
 
 import { FormEvent, useState } from "react"
+import { useRouter } from "next/navigation"
 import { ImagePlus, Loader2, MapPin, Upload } from "lucide-react"
 import { useAuth, useClerk } from "@clerk/nextjs"
 import { Button } from "@/components/ui/button"
@@ -97,22 +98,27 @@ function DemoPostForm() {
 function ClerkPostForm() {
   const { isSignedIn } = useAuth()
   const { openSignIn } = useClerk()
+  const router = useRouter()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string>()
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const form = event.currentTarget
     if (!isSignedIn) {
       openSignIn()
       return
     }
     setBusy(true)
     setMessage(undefined)
-    const response = await fetch("/api/places", { method: "POST", body: new FormData(event.currentTarget) })
+    const response = await fetch("/api/places", { method: "POST", body: new FormData(form) })
     const result = (await response.json()) as { error?: string; id?: string }
     setBusy(false)
-    setMessage(response.ok ? "Your find is live. Thank you for adding to the collection." : result.error ?? "Could not publish this find.")
-    if (response.ok) event.currentTarget.reset()
+    if (response.ok && result.id) {
+      router.push(`/place/${result.id}`)
+      return
+    }
+    setMessage(result.error ?? "Could not publish this find.")
   }
 
   return <FindFields busy={busy} message={message} onSubmit={submit} />

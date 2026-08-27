@@ -5,6 +5,7 @@
   "scripts": {
     "build": "next build",
     "dev": "next dev",
+    "generate:seed": "tsx scripts/generate-supabase-seed.ts",
     "lint": "tsc --noEmit",
     "refresh:zillow": "tsx scripts/refresh-zillow-research.ts",
     "start": "next start"

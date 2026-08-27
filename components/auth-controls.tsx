@@ -1,16 +1,11 @@
 "use client"
 
-import Link from "next/link"
 import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs"
 import { Button } from "@/components/ui/button"
 
 export function AuthControls({ enabled }: { enabled: boolean }) {
   if (!enabled) {
-    return (
-      <Button asChild size="sm" className="rounded-full">
-        <Link href="/post">Demo mode</Link>
-      </Button>
-    )
+    return <span className="hidden text-[10px] font-medium uppercase tracking-[0.12em] text-[#85857b] sm:inline">Browsing locally</span>
   }
 
   return (

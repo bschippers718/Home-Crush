@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { Flame } from "lucide-react"
 import { useAuth, useClerk } from "@clerk/nextjs"
 
 const REACTIONS = [
@@ -107,4 +108,76 @@ function ClerkReactions({ placeId }: { placeId: string }) {
 
 export function Reactions({ placeId, authEnabled }: { placeId: string; authEnabled: boolean }) {
   return authEnabled ? <ClerkReactions placeId={placeId} /> : <DemoReactions placeId={placeId} />
+}
+
+function CompactReactionButton({
+  selected,
+  onClick,
+}: {
+  selected: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-medium transition ${
+        selected ? "bg-[#ead9cd] text-[#8a4229]" : "bg-[#e8e3d9] text-[#68685f] hover:bg-[#ded6ca]"
+      }`}
+    >
+      <Flame className={`size-3.5 ${selected ? "fill-current" : ""}`} />
+      This haunts me
+    </button>
+  )
+}
+
+function DemoCompactReaction({ placeId }: { placeId: string }) {
+  const [selected, setSelected] = useState(false)
+
+  useEffect(() => {
+    setSelected(localStorage.getItem(`haunt-reaction:${placeId}`) === "haunts_me")
+  }, [placeId])
+
+  function toggle() {
+    const next = !selected
+    setSelected(next)
+    if (next) localStorage.setItem(`haunt-reaction:${placeId}`, "haunts_me")
+    else localStorage.removeItem(`haunt-reaction:${placeId}`)
+  }
+
+  return <CompactReactionButton selected={selected} onClick={toggle} />
+}
+
+function ClerkCompactReaction({ placeId }: { placeId: string }) {
+  const { isSignedIn } = useAuth()
+  const { openSignIn } = useClerk()
+  const [selected, setSelected] = useState(false)
+
+  async function toggle() {
+    if (!isSignedIn) {
+      openSignIn()
+      return
+    }
+    const response = await fetch("/api/reactions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ placeId, reaction: "haunts_me" }),
+    })
+    if (!response.ok) return
+    const result = (await response.json()) as { selected?: ReactionId }
+    setSelected(result.selected === "haunts_me")
+  }
+
+  return <CompactReactionButton selected={selected} onClick={toggle} />
+}
+
+export function CompactHauntReaction({
+  placeId,
+  authEnabled,
+}: {
+  placeId: string
+  authEnabled: boolean
+}) {
+  return authEnabled ? <ClerkCompactReaction placeId={placeId} /> : <DemoCompactReaction placeId={placeId} />
 }

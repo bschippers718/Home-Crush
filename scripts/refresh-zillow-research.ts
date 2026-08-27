@@ -1,8 +1,9 @@
 import { writeFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { downloadZillowResearch, storeZillowResearch, ZILLOW_RESEARCH_SOURCE } from "../lib/data/zillow-research"
+import { places } from "../lib/seed"
 
-const SEED_ZIPS = ["04901", "87501", "97701", "49684"]
+const SEED_ZIPS = [...new Set(places.flatMap((place) => (place.zip ? [place.zip] : [])))].sort()
 const refreshAll = process.argv.includes("--all")
 
 async function main() {

@@ -207,57 +207,8 @@ insert into public.profiles (clerk_id, username, display_name, bio, avatar_url) 
   ('theo', 'theo.oddcorners', 'Theo Grant', 'Collecting homes that make absolutely no sense—in a good way.', 'https://i.pravatar.cc/240?img=68')
 on conflict (clerk_id) do nothing;
 
-with concepts(title, story, tags, year_built, photo_id) as (
-  values
-    ('A-frame above the fog', 'The first thing you hear is wind moving through cedar. Inside, one long window turns the weather into the only artwork the room needs.', array['Remote / acreage','Architect-forward'], 1968, 'photo-1600566753190-17f0baa2a6c3'),
-    ('The one-room red house', 'A former fishing shed became a tiny home one careful cutout at a time. Its kitchen table still carries the old bait-shop tally marks.', array['Tiny','Waterfront'], 1932, 'photo-1600607687939-ce8a6c25118c'),
-    ('Schoolhouse with a second bell', 'The chalkboards stayed. The cloakroom became a pantry, and every September the maples make the whole place feel ready for another first day.', array['Historic','Adaptive reuse'], 1891, 'photo-1600585154340-be6161a56a0c'),
-    ('House tucked into a hill', 'From the road it is only a ribbon of glass. The rooms disappear under meadow grass, cool in summer and almost silent in winter.', array['Off-grid','Truly weird'], 2016, 'photo-1600047509807-ba8f99d2cdde'),
-    ('Desert courtyard experiment', 'Four compact rooms orbit a shaded square. Every door opens outside, making the house feel less like an object and more like a small settlement.', array['Architect-forward','Off-grid'], 2020, 'photo-1600607688969-a5bfcd646154'),
-    ('A water tower for sleeping', 'The spiral stair is unforgiving, but the bedroom sees three counties. A handwritten tide chart hangs where the pump controls once lived.', array['Adaptive reuse','Truly weird'], 1914, 'photo-1510798831971-661eb04b3739'),
-    ('Blue cabin at the inlet', 'At high tide the porch seems to float. The owners painted the floor the exact gray-green of the water just before a storm.', array['Waterfront','Tiny'], 1957, 'photo-1449158743715-0a90ebb6d2d8'),
-    ('Prairie house, nearly untouched', 'Low brick walls pull the horizon indoors. Even the brass cabinet pulls remain, softened by a century of hands.', array['Historic','Architect-forward'], 1912, 'photo-1499793983690-e29da59ef1c2'),
-    ('Barn under the cottonwoods', 'A hayloft is now a library reached by ladder. The enormous doors still roll open for summer dinners and sudden thunderstorms.', array['Adaptive reuse','Remote / acreage'], 1887, 'photo-1511818966892-d7d671e672a2'),
-    ('The triangular lake room', 'An architect used the leftover wedge of a wooded lot. The result is all angles, reflections, and one improbable fireplace.', array['Waterfront','Truly weird'], 1974, 'photo-1505693416388-ac5ce068fe85'),
-    ('Tiny house with a giant porch', 'The enclosed part measures only 420 square feet; the porch is larger. Life here is organized around shade, coffee, and whoever wanders up.', array['Tiny','Remote / acreage'], 2019, 'photo-1600607687920-4e2a09cf159d'),
-    ('Mushroom house in the pines', 'Three round rooms gather beneath a shingled cap. There is not a straight interior wall, and somehow every chair finds its place.', array['Truly weird','Architect-forward'], 1971, 'photo-1600566753086-00f18fb6b3ea'),
-    ('Stone keeper’s cottage', 'Built for a canal keeper, the cottage has walls two feet thick and windows angled toward the old lock. Barges are gone; herons moved in.', array['Historic','Waterfront'], 1848, 'photo-1600566753051-f0b89df2dd90'),
-    ('Fire lookout turned refuge', 'A single room on steel legs holds a bed, stove, and 360 degrees of sky. Water comes up by hand; sunsets arrive without effort.', array['Off-grid','Remote / acreage'], 1941, 'photo-1600607688960-e095ff83135c'),
-    ('Mid-century house of screens', 'Sliding cedar screens change the rooms throughout the day. The house can be private, open, or somewhere wonderfully between.', array['Architect-forward','Historic'], 1959, 'photo-1600210492486-724fe5c67fb0'),
-    ('Church without the pews', 'The nave is now a generous living room, but the colored afternoon light remains. An old hymn board quietly lists dinner guests.', array['Adaptive reuse','Historic'], 1906, 'photo-1600585154526-990dced4db0d'),
-    ('Houseboat with a garden roof', 'Planters full of beach grass hide the roofline from shore. Below, every window sits at duck-eye level.', array['Waterfront','Truly weird'], 2015, 'photo-1600047508788-786f3865b4b9'),
-    ('Solar cabin past the last road', 'Everything needed for a week fits along one plywood wall. The rest of the room is reserved for mountains and changing light.', array['Off-grid','Remote / acreage','Tiny'], 2022, 'photo-1600566752355-35792bedcfea')
-),
-regions(label, lat, lng, zip, region_number) as (
-  values ('Maine', 44.31, -69.78, '04901', 1), ('New Mexico', 35.69, -105.94, '87501', 2), ('Oregon', 44.05, -121.32, '97701', 3), ('Michigan', 44.76, -85.62, '49684', 4)
-),
-expanded as (
-  select c.*, r.*, row_number() over (order by r.region_number, c.title) as n
-  from regions r cross join concepts c
-)
-insert into public.places (id, author_id, title, story, address, zip, lat, lng, tags, year_built, sqft, lot_size, source, cover_url, created_at)
-select
-  'place-' || lpad(n::text, 2, '0'),
-  (array['mara','sol','ellis','jo','ana','theo'])[1 + ((n - 1) % 6)],
-  case when region_number = 1 then title else title || ' · ' || label end,
-  story,
-  case when n % 3 = 0 then (140 + n)::text || ' Field Note Road, ' || label || ' ' || zip else null end,
-  zip,
-  lat + ((n % 9) - 4) * 0.18,
-  lng + ((n % 7) - 3) * 0.22,
-  tags,
-  year_built,
-  420 + ((n * 137) % 2480),
-  case when n % 2 = 0 then (1 + (n % 12))::text || ' acres' else null end,
-  'seed',
-  'https://images.unsplash.com/' || photo_id || '?auto=format&fit=crop&w=1200&h=900&q=82',
-  now() - make_interval(days => (n % 28)::integer)
-from expanded
-on conflict (id) do nothing;
-
-insert into public.place_photos (place_id, url, sort_order)
-select id, cover_url, 0 from public.places where source = 'seed'
-on conflict do nothing;
+-- Run supabase/seed.sql after this schema migration to load the 40 individually
+-- written editorial Places. The seed file is generated from lib/seed.ts.
 
 insert into public.covens (id, owner_id, title, description) values
   ('quiet-retreats', 'mara', 'Quiet retreats', 'Homes that make the rest of the world feel far away.'),
@@ -266,10 +217,10 @@ insert into public.covens (id, owner_id, title, description) values
 on conflict (id) do nothing;
 
 insert into public.coven_saves (coven_id, place_id, saved_by)
-select 'quiet-retreats', id, 'mara' from public.places where id in ('place-01','place-04','place-14','place-18','place-23','place-41')
+select 'quiet-retreats', id, 'mara' from public.places where id in ('place-01','place-04','place-14','place-18','place-23','place-31')
 on conflict do nothing;
 insert into public.coven_saves (coven_id, place_id, saved_by)
-select 'second-lives', id, 'mara' from public.places where id in ('place-03','place-06','place-09','place-16','place-27','place-45')
+select 'second-lives', id, 'mara' from public.places where id in ('place-03','place-06','place-09','place-16','place-27','place-35')
 on conflict do nothing;
 insert into public.coven_saves (coven_id, place_id, saved_by)
 select 'small-big', id, 'sol' from public.places where id in ('place-02','place-07','place-11','place-18','place-38')

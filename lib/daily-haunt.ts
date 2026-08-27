@@ -13,6 +13,15 @@ export function getDailyHauntDate(date = new Date()) {
   return `${values.year}-${values.month}-${values.day}`
 }
 
+export function formatDailyHauntDate(date = new Date()) {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: DAILY_HAUNT_TIME_ZONE,
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  }).format(date)
+}
+
 function hashDate(value: string) {
   let hash = 2166136261
   for (let index = 0; index < value.length; index += 1) {

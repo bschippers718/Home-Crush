@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Cormorant_Garamond, DM_Sans } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { AuthShell } from "@/components/auth-shell"
+import { MobileTabBar } from "@/components/mobile-tab-bar"
 import { SiteHeader } from "@/components/site-header"
 import "./globals.css"
 
@@ -32,10 +33,11 @@ export default function RootLayout({
 
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`} data-scroll-behavior="smooth">
-      <body>
+      <body className="pb-16 md:pb-0">
         <AuthShell enabled={authEnabled}>
           <SiteHeader authEnabled={authEnabled} />
           {children}
+          <MobileTabBar />
           <Analytics />
         </AuthShell>
       </body>

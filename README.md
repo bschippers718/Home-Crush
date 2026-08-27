@@ -6,7 +6,7 @@ Haunt is a taste-magazine social network for strange, beautiful, and unforgettab
 
 ## What ships
 
-- Editorial masonry Explore feed with search, eight filters, and 72 seeded Places
+- Editorial masonry Explore feed with search, eight filters, and 40 individually written seed Places
 - **Daily Haunt:** seven deterministic picks per America/New_York calendar day, including community Places, with signed-in streaks
 - Place stories, galleries, reactions, designed Open Graph share cards, and approximate map pins
 - Four reactions: “I’d live here,” “This haunts me,” “I’d film here,” and “Too much”
@@ -51,10 +51,11 @@ Clerk mode requires both Clerk keys. Persisted posts, covens, reactions, follows
 ## Supabase
 
 1. Create a Supabase project.
-2. Run `supabase/migrations/20260820112140_init_home_crush.sql` in the SQL editor. It creates profiles, Places, photos, covens, reactions, follows, Daily Haunt visits, Zillow Research snapshots, indexes, RLS policies, the public photo bucket, and seed rows.
-3. Use Clerk’s **Connect with Supabase** setup so session tokens contain `role: authenticated`.
-4. Add Clerk under Supabase **Authentication → Third-Party Auth**.
-5. Add project credentials to `.env.local`.
+2. Run `supabase/migrations/20260820112140_init_haunt.sql` in the SQL editor. It creates profiles, Places, photos, covens, reactions, follows, Daily Haunt visits, Zillow Research snapshots, indexes, RLS policies, and the public photo bucket.
+3. Run `supabase/seed.sql` to load the same 40 individually written editorial Places used by local fallback mode. Regenerate it after editorial changes with `pnpm generate:seed`.
+4. Use Clerk’s **Connect with Supabase** setup so session tokens contain `role: authenticated`.
+5. Add Clerk under Supabase **Authentication → Third-Party Auth**.
+6. Add project credentials to `.env.local`.
 
 Public reads use the anon key. Server mutations verify Clerk before using the service role. Direct-client RLS policies use the Clerk token `sub` claim and are included for future expansion.
 
@@ -92,7 +93,7 @@ Haunt does not scrape Zillow, Redfin, Realtor.com, or any listing portal. It use
 
 ## Data and media
 
-The bundled 72 Places are fictional editorial examples marked `source = 'seed'`, with original short stories and placeholder Unsplash image URLs. They do not imply sale status, ownership, representation, or availability. Community Places are user-generated; contributors must own or have permission to share their media, and exact addresses are optional.
+The bundled 40 Places are individually written fictional editorial examples marked `source = 'seed'`, with distinct towns, stories, and placeholder Unsplash image URLs. They do not imply sale status, ownership, representation, or availability. Community Places are user-generated; contributors must own or have permission to share their media, and exact addresses are optional.
 
 ## Deploy
 
